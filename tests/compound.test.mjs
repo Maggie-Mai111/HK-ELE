@@ -9,15 +9,15 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),teaching=require('../compound_teaching.js');
 const root=new URL('../',import.meta.url);
 const read=name=>readFileSync(new URL(name,root));
-const config=JSON.parse(read('data/compounds/2026-11-05-closed-compounds-v1/manifest.json'));
-const compound=word=>JSON.parse(gunzipSync(read(`data/compounds/2026-11-05-closed-compounds-v1/${word[0]}.json.gz`)))[word];
+const config=JSON.parse(read('data/compounds/2026-11-27-closed-compounds-v1/manifest.json'));
+const compound=word=>JSON.parse(gunzipSync(read(`data/compounds/2026-11-27-closed-compounds-v1/${word[0]}.json.gz`)))[word];
 test('compound manifest survives Git CRLF conversion with the same content identity',async()=>{
  const {createLoader}=require('../compound_data.js');
  const lf=JSON.stringify(config,null,2)+'\n',digest=createHash('sha256').update(lf).digest('hex');
  const release={dataVersion:config.productDataVersion,expressionVersion:config.expressionDataVersion,manifestSha256:digest};
  const loader=createLoader(release,{read:async name=>new Uint8Array(name==='manifest.json'?Buffer.from(lf.replace(/\n/g,'\r\n')):read(`data/compounds/${config.expressionDataVersion}/${name}`))});
  assert.equal((await loader.lookup('classroom')).normalizedExpression,'classroom');
- const corrupt=createLoader(release,{read:async()=>new Uint8Array(Buffer.from(lf.replace('57881','57880')))});
+ const corrupt=createLoader(release,{read:async()=>new Uint8Array(Buffer.from(lf.replace('55959','55958')))});
  await assert.rejects(corrupt.lookup('classroom'),/changed/);
 });
 function product({corrupt=false}={}){
@@ -66,10 +66,10 @@ test('passage matching preserves source offsets and counts each occurrence once,
  const football=result.occurrences.find(x=>x.surface==='football');assert.ok(football.expression);
  if(football.owners.length)assert.equal(football.status,'RESOLVED');
  const overlap=await p.HKELE_STATIC_API.request('/search?q=coinsured');
- assert.equal(overlap.status,'RESOLVED');assert.ok(overlap.expression);
+ assert.equal(overlap.status,'RESOLVED');assert.equal(overlap.expression,null);
  assert.ok(overlap.owners.some(owner=>owner.baseword_key==='coinsure'));
  const manifest=await p.HKELE_STATIC_API.manifest();
- assert.equal(manifest.browse.full.overall.available_items,167780);assert.equal(manifest.browse.core.overall.available_items,1661);
+ assert.equal(manifest.browse.full.overall.available_items,167784);assert.equal(manifest.browse.core.overall.available_items,1625);
 });
 test('a corrupt compound shard cannot produce a match and can be retried without losing ordinary lookup',async()=>{
  const p=product({corrupt:true});

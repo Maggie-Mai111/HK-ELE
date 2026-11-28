@@ -1,9 +1,9 @@
 (function (root) {
   "use strict";
-  const DATA_VERSION = "2026-11-25-name-abbreviation-v1";
+  const DATA_VERSION = "2026-11-27-final-integration-v1";
   const VERSION = "spelling-frequency-20261105-v1";
   const DATA_ROOT = `data/word-forms/${VERSION}/`;
-  const MANIFEST_HASH = "fb559def9c2e6887dc87f66f909bb0bde5dcd69a873d5116351c97c7415d5328";
+  const MANIFEST_HASH = "13539a3a733579f02dcffa8b5359681a7283811c66260ac30be26aaa7208c324";
   const normalize = value => String(value ?? "").normalize("NFKC").trim().toLowerCase().replace(/[’‘ʼ＇]/g, "'");
   const count = value => Number.isSafeInteger(value) && value >= 0 ? value : null;
   function frequency(record) {

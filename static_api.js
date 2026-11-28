@@ -20,6 +20,14 @@ function teacherUseKeys(surface,keys,ctx){
   return preferred.length ? preferred : [...keys];
 }
 function teacherUseResult(result,ctx){
+
+ if(ctx&&result.submitted_query.normalize("NFKC").trim()==="I"){
+  const before=ctx.text.slice(0,ctx.start),after=ctx.text.slice(ctx.end);
+  const label=/\b(?:letter|symbol|variable|option|grade|section|part|chapter|volume|appendix|figure|table|point|type|class|category)\s*$/i.test(before)||/^\s*[=+*/<>]/.test(after);
+  const quoted=/["'“‘]\s*$/.test(before)&&/^\s*["'”’]/.test(after);
+  const numbering=/(?:^|\n)\s*$/.test(before)&&/^\s*[.)]\s+\S/.test(after)||/^\s*[,;]\s*(?:II|III|IV|V|VI|VII|VIII|IX|X)\b/.test(after);
+  if(label||quoted||numbering){const excluded=result.owners.filter(o=>o.match_classes.includes("REGISTERED_PRONOUN_USE"));if(excluded.length){const owners=result.owners.filter(o=>!excluded.includes(o));return {...result,owners,alternatives:[...result.alternatives,...excluded],best_owner_count:owners.length,status:owners.length?"RESOLVED":"UNMATCHED"};}}
+ }
  if(!["RESOLVED","AMBIGUOUS"].includes(result.status))return result;
  const mark="SECONDARY_RECORDED_READING";
  const restored=result.alternatives.filter(o=>o.match_classes.includes(mark)).map(o=>({...o,match_classes:o.match_classes.filter(c=>c!==mark)}));
@@ -29,7 +37,7 @@ function teacherUseResult(result,ctx){
  return {...result,owners,alternatives:[...result.alternatives.filter(o=>!o.match_classes.includes(mark)),...moved],best_owner_count:allowed.length,status:allowed.length>1?"AMBIGUOUS":allowed.length?"RESOLVED":"BLOCKED"};
 }
 
-  const DATA_ROOT = "data/releases/2026-11-25-name-abbreviation-v1/";
+  const DATA_ROOT = "data/releases/2026-11-27-final-integration-v1/";
   const cache = new Map();
 
   const norm = value => String(value || "").normalize("NFKC").trim().toLocaleLowerCase();
@@ -63,13 +71,13 @@ function teacherUseResult(result,ctx){
   let integrityPromise;
   const hash = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), n => n.toString(16).padStart(2,"0")).join("");
   async function integrity() {
-    integrityPromise ??= fetch(DATA_ROOT + "integrity.json?v=a3cebf46a408580c", {cache:"force-cache"}).then(async response => {
+    integrityPromise ??= fetch(DATA_ROOT + "integrity.json?v=e76ff94c4e6374a3", {cache:"force-cache"}).then(async response => {
       if (!response.ok) throw new Error("Please reload to open the word data.");
       const bytes = await response.arrayBuffer();
       const text = new TextDecoder("utf-8", {fatal:true}).decode(bytes);
       // Git normalizes text line endings; pin the LF text while binary data hashes stay exact.
       const normalized = new TextEncoder().encode(text.replace(/\r\n/g, "\n"));
-      if (await hash(normalized) !== "a3cebf46a408580c6696bb198c8a545dee19cb1fc2a76999b1f29aaf44553364") throw new Error("Please reload to open the word data.");
+      if (await hash(normalized) !== "e76ff94c4e6374a3d328e47fea61a72818108b424e3394b60c388350f1b7a4c0") throw new Error("Please reload to open the word data.");
       return JSON.parse(text);
     }).catch(error => {integrityPromise = null; throw error;});
     return integrityPromise;
@@ -254,6 +262,8 @@ function teacherUseResult(result,ctx){
     if (submitted === "US") return {...identityResponse(submitted, normalized, "US requires contextual classification and is not counted as the pronoun us.", "COUNTRY_ABBREVIATION_OR_OTHER_CONTEXT_REQUIRED"), api_version: config.api_version};
     if (["i'll", "won't", "hadn't"].includes(apostropheNorm(submitted))) return {...identityResponse(submitted, normalized, "This contraction is retained for review and is not assigned to the similarly spelled family.", "REGISTERED_CONTRACTION_ROUTE"), api_version: config.api_version};
     if (!config.metadata.complete_lexical_relations && normalized === "does") return {...identityResponse(submitted, normalized, "does requires contextual classification and is retained for review here.", "CONTEXT_REQUIRED_DO_VERB_OR_DOE_PLURAL"), api_version: config.api_version};
+    const pronoun=config.pronoun_surfaces?.[submitted.normalize("NFKC").trim()];
+    if(pronoun){const owner=expandOwners(config,[[pronoun.family,["REGISTERED_PRONOUN_USE"],[submitted],pronoun.form]])[0];return {status:"RESOLVED",...empty,best_priority:0,best_owner_count:1,owners:[owner],identity_exception:null,api_version:config.api_version};}
     if (config.special_surfaces[normalized]) {
       const owner = inflate(config.family_fields, config.special_surfaces[normalized]);
       owner.blocked = false;

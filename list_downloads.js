@@ -14,7 +14,7 @@
       const next=selection(scope,getView(),getRelease());
       if(next?.key!==current?.key){revision++;busy=false;status.hidden=true;}
       current=next;button.hidden=!next;button.disabled=busy;
-      if(next){button.textContent=busy?"Preparing download…":`Download ${next.target}% core list (.xlsx)`;button.setAttribute("aria-label",`Download ${next.target}% core list, ${next.view==="familiar"?"Generally familiar forms":"All word forms"}, Excel`);}
+      if(next){button.textContent=busy?"Preparing download…":`Download ${next.target}% core list (.xlsx)`;button.setAttribute("aria-label",`Download ${next.target}% core list, ${next.view==="familiar"?"Familiarity-rated forms":"All word forms"}, Excel`);}
     }
     async function download(){
       const item=current;if(!item||busy)return;

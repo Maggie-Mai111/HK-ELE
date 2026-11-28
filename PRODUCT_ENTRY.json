@@ -1,9 +1,11 @@
 {
-  "version": 104,
-  "date": "2026-11-25",
-  "dataVersion": "2026-11-25-name-abbreviation-v1",
-  "status": "LOCAL_CHECK_TEXT_FLOW_ACCEPTED_NOT_DEPLOYED",
+  "version": 106,
+  "date": "2026-11-27",
+  "dataVersion": "2026-11-27-final-integration-v1",
+  "status": "LOCAL_ACCEPTED_NOT_DEPLOYED",
   "publicDeploymentPerformed": false,
-  "dataChanged": false,
-  "masterEntry": "../PRODUCT_ENTRY.json"
+  "dataChanged": true,
+  "masterEntry": "../PRODUCT_ENTRY.json",
+  "methodCorrectionVersion": "2026-11-27-method-correction-v1",
+  "familiaritySourceCompletion": "2026-11-27-familiarity-source-completion-v1"
 }

@@ -1,1 +1,1 @@
-globalThis.HKELE_COMPOUND_RELEASE = {"dataVersion":"2026-11-25-name-abbreviation-v1","expressionVersion":"2026-11-05-closed-compounds-v1","records":57881,"manifestSha256":"f75003facddea353bd4149c7309e7224a66e407be5e5a6cb7711c2e64b59f10e"};
+globalThis.HKELE_COMPOUND_RELEASE = {"dataVersion":"2026-11-27-final-integration-v1","expressionVersion":"2026-11-27-closed-compounds-v1","records":55959,"manifestSha256":"d165569617269c08565d3d2cec5c744f9047fdae6662b287c90537cfdee3ba72"};

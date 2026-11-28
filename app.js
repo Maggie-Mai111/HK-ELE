@@ -343,7 +343,7 @@
       const owners = allOwners.filter(owner => scope === "full" || globalThis.HKELE_COVERAGE_LISTS.inFamily(owner,scope==="core95"?"95":"90"));
       if (!owners.length) {
         const outsideCore = allOwners.length > 0 && scope !== "full";
-        Object.assign(state.familySearch, {loading:false, outsideCore, message:outsideCore ? "This word is outside the selected list. Try All entries." : result.expression ? "" : identityNote(result) || (globalThis.HKELE_WORD_VIEW.get()==="familiar" ? "No match in Generally familiar forms. Try All word forms." : "No automatic match. Try another spelling or word form.")});
+        Object.assign(state.familySearch, {loading:false, outsideCore, message:outsideCore ? "This word is outside the selected list. Try All entries." : result.expression ? "" : identityNote(result) || (globalThis.HKELE_WORD_VIEW.get()==="familiar" ? "No match in Familiarity-rated forms. Try All word forms." : "No automatic match. Try another spelling or word form.")});
       } else {
         const groups = await Promise.all(owners.map(async owner => {
           const [detail, frequency] = await Promise.all([json(`/families/${encodeURIComponent(owner.baseword_key)}`), familyFrequency.load(owner.baseword_key).then(value => ({value}), () => ({error:true, value:{}}))]);
@@ -911,7 +911,7 @@
       globalThis.HKELE_WORD_VIEW.set(button.dataset.wordView);
       const familiar=globalThis.HKELE_WORD_VIEW.get()==="familiar",n=globalThis.HKELE_WORD_VIEW.counts();
       $$('[data-word-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wordView===globalThis.HKELE_WORD_VIEW.get())));
-      $$('[data-current-word-view]').forEach(node=>{node.textContent=familiar?'Generally familiar forms':'All word forms';});
+      $$('[data-current-word-view]').forEach(node=>{node.textContent=familiar?'Familiarity-rated forms':'All word forms';});
       const label=scope=>scope==='full'?`<strong>All entries</strong><span>${n.full.toLocaleString()} families</span>`:`<strong>${scope==='core95'?'95%':'90%'} core list</strong><span>${n[scope==='core95'?'95':'90'].toLocaleString()} families</span>`;
       $$('.scope').forEach(b=>{b.innerHTML=label(b.dataset.scope);});
       $$('#coverage-target option').forEach(o=>{o.textContent=`${o.value}% core list`;});

@@ -42,7 +42,7 @@
         "clarifyingQuestion": null,
         "warnings": []
       },
-      "expectedMatchCount": 800
+      "expectedMatchCount": 787
     },
     {
       "id": "hk_top_1k",
@@ -78,7 +78,7 @@
         "clarifyingQuestion": null,
         "warnings": []
       },
-      "expectedMatchCount": 601
+      "expectedMatchCount": 588
     },
     {
       "id": "suffix",
@@ -95,7 +95,7 @@
         "clarifyingQuestion": null,
         "warnings": []
       },
-      "expectedMatchCount": 444
+      "expectedMatchCount": 430
     },
     {
       "id": "awl",
@@ -112,7 +112,7 @@
         "clarifyingQuestion": null,
         "warnings": []
       },
-      "expectedMatchCount": 290
+      "expectedMatchCount": 284
     },
     {
       "id": "msvl",
@@ -129,7 +129,7 @@
         "clarifyingQuestion": null,
         "warnings": []
       },
-      "expectedMatchCount": 323
+      "expectedMatchCount": 315
     },
     {
       "id": "cpb100",

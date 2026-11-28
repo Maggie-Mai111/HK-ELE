@@ -76,7 +76,7 @@ test('Web defaults to the full database and recovers failed manifest and letter 
   await assert.rejects(api.request('/families'), /503/);
   const page = await api.request('/families');
   assert.equal(page.scope, 'full');
-  assert.equal(page.available_items, 167780);
+  assert.equal(page.available_items, 167784);
   fail(`data/releases/${CURRENT_RELEASE_VERSION}/search/n.json.gz`);
   await assert.rejects(api.request('/search?q=NASA'), /503/);
   assert.equal((await api.request('/search?q=NASA')).status, 'RESOLVED');
@@ -95,8 +95,8 @@ test('Web uses registered grades and does not display raw VXGL decimals or range
 test('Web loads the same pinned database after Git converts CRLF text to LF', async () => {
   for (const lineEndings of ['lf', 'crlf']) {
     const {api} = webApi({lineEndings});
-    assert.equal((await api.request('/families?scope=full')).available_items, 167780);
-    assert.equal((await api.request('/families?scope=core')).available_items, 1661);
+    assert.equal((await api.request('/families?scope=full')).available_items, 167784);
+    assert.equal((await api.request('/families?scope=core')).available_items, 1625);
     assert.equal((await api.request('/search?q=reusable')).owners[0].baseword_key, 'use');
   }
 });

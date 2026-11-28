@@ -105,7 +105,7 @@
     interpretation = result;
     const ready = result.status === "ready" && Boolean(result.filters);
     const items = ready ? displayConditions(result.filters, result.teacherScope) : [];
-    if (ready) items.splice(1, 0, `Vocabulary set: ${selectedView() === "familiar" ? "Generally familiar forms" : "All word forms"}`);
+    if (ready) items.splice(1, 0, `Vocabulary set: ${selectedView() === "familiar" ? "Familiarity-rated forms" : "All word forms"}`);
     conditions.innerHTML = items.map(item => `<li>${esc(item)}</li>`).join("");
     conditions.hidden = items.length === 0;
     const notes = result.warnings

@@ -42,7 +42,7 @@ globalThis.HKELE_TEACHER_HELP_CONTENT = {
           "Related forms grouped together, such as stress, stressed and stressful. Their meanings can differ."
         ],
         [
-          "All word forms / Generally familiar forms",
+          "All word forms / Familiarity-rated forms",
           "Choose All word forms for every spelling in HK-ELE. The smaller set keeps spellings rated as familiar in general English. Your class may know different words."
         ],
         [

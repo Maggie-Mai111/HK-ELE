@@ -1,6 +1,6 @@
 (function(root) {
   "use strict";
-  const lists = {get "90"(){return {label:"90% core list",families:root.HKELE_WORD_VIEW?.counts()["90"]??1661};},get "95"(){return {label:"95% core list",families:root.HKELE_WORD_VIEW?.counts()["95"]??2865};}};
+  const lists = {get "90"(){return {label:"90% core list",families:root.HKELE_WORD_VIEW?.counts()["90"]??1615};},get "95"(){return {label:"95% core list",families:root.HKELE_WORD_VIEW?.counts()["95"]??2753};}};
   function inFamily(family,target="90") {
     if(!family)return false;
     if(target==="90")return family.candidate_member===true||family.candidate_member===1;

@@ -53,5 +53,5 @@ test('Web AI retains navigation-only flags from actual source records',()=>{
       assert.equal(formFilter.matches(form,filters,new Set()),false);checked++;
     }
   }
-  assert.equal(checked,21);
+  assert.equal(checked,23);
 });
