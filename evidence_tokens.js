@@ -4,6 +4,25 @@
     ["English Grammar and Writing", "english"], ["Health", "health"], ["Mathematics", "math"],
     ["Science", "science"], ["Social Studies and History", "social"],
   ];
+  const subjectLabels = Object.freeze(subjects.map(([label]) => label));
+  const subjectAliases = {
+    english: subjectLabels[0], health:subjectLabels[1], math:subjectLabels[2], science:subjectLabels[3],
+    social_and_history:subjectLabels[4], "soc/hist":subjectLabels[4], "social studies":subjectLabels[4],
+    history:subjectLabels[4],
+    ...Object.fromEntries(subjectLabels.map(label => [label.toLowerCase(),label])),
+  };
+  function msvlSubjects(...values) {
+    const found = new Set();
+    for (const value of values) {
+      const text = String(value ?? "").replace(/^.*?MSVL:\s*/i,"").trim();
+      if (/^all$/i.test(text)) return [...subjectLabels];
+      for (const name of text.split(/[;,|]/)) {
+        const label = subjectAliases[name.normalize("NFKC").trim().toLowerCase()];
+        if (typeof label === "string") found.add(label);
+      }
+    }
+    return subjectLabels.filter(label => found.has(label));
+  }
   const esc = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function split(value, kind) {
     if (value === null || value === undefined || String(value).trim() === "" || String(value).trim() === "—") return [];
@@ -33,5 +52,5 @@
       return `<span class="evidence-token token-${esc(tone)}">${esc(value)}</span>`;
     }).join("")}</span>`;
   }
-  root.HKELE_EVIDENCE_TOKENS=Object.freeze({split,chips});
+  root.HKELE_EVIDENCE_TOKENS=Object.freeze({split,chips,subjectLabels,msvlSubjects});
 })(globalThis);

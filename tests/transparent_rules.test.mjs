@@ -25,19 +25,24 @@ test('actual word evidence rejects corrupt AI projection, retries, and retains a
   assert.equal(agency.textbook_first_seen_level,"S2");
   assert.ok(!result.families.some(row=>['age','aged','ageing'].includes(row.ai_match_form)));
 });
-test('real AI result handlers open and add the matched spelling, preserving canonical family information',()=>{
+test('real AI and table-filter handlers open and add the matched spelling',()=>{
   const app=read('app.js').toString();
   const start=app.indexOf("    $$('[data-view-family]').forEach");
   const end=app.indexOf('\n  }',start);assert.ok(start>0&&end>start);
   const canonical={baseword_key:'age',textbook_first_seen_level:'P1'};
-  const hit={...canonical,ai_match_form:'agency',ai_source_family:canonical,textbook_first_seen_level:'S2'};
-  const callbacks={},opened=[],added=[];
-  vm.runInNewContext(app.slice(start,end),{
-    $$:selector=>[{dataset:{viewFamily:'age',addFamily:'age',browseRow:'0'},addEventListener:(_event,callback)=>{callbacks[selector]=callback;}}],
-    state:{rows:[hit]},openFamily:(...args)=>opened.push(args),addToList:(...args)=>added.push(args),addFamilyByKey:()=>assert.fail('must retain the matched form'),
-  });
-  callbacks['[data-view-family]']();callbacks['[data-add-family]']();
-  assert.deepEqual(opened,[['age','agency']]);assert.deepEqual(added,[[canonical,'agency','Find words']]);
+  const aiHit={...canonical,ai_match_form:'agency',ai_source_family:canonical,textbook_first_seen_level:'S2'};
+  const manualHit={...canonical,column_match_form:'agency'};
+  const helper=app.match(/  const matchedBrowseForm = .*;/)[0];
+  for(const [hit,family] of [[aiHit,canonical],[manualHit,manualHit]]) {
+    const callbacks={},opened=[],added=[];
+    vm.runInNewContext(helper+'\n'+app.slice(start,end),{
+      $$:selector=>[{dataset:{viewFamily:'age',addFamily:'age',browseRow:'0'},addEventListener:(_event,callback)=>{callbacks[selector]=callback;}}],
+      state:{rows:[hit]},openFamily:(...args)=>opened.push(args),addToList:(...args)=>added.push(args),addFamilyByKey:()=>assert.fail('must retain the matched form'),
+    });
+    callbacks['[data-view-family]']();callbacks['[data-add-family]']();
+    assert.deepEqual(opened,[['age','agency']]);
+    assert.deepEqual(added,[[family,'agency','Find words']]);
+  }
 });
 test('Web CPB100 filtering uses the fixed 100-word list rather than the legacy 52-word grouping',async()=>{
   const ctx={};vm.runInNewContext(read('cpb100.js').toString(),ctx);
@@ -48,19 +53,4 @@ test('Web CPB100 filtering uses the fixed 100-word list rather than the legacy 5
   assert.ok(result.families.every(row=>tokens.has(row.ai_match_form.toLowerCase().replace(/[’‘ʼ＇]/g,"'"))));
   const oldTokens=new Set((await repository().request('/filters')).common_word_register.tokens);
   assert.ok(result.families.some(row=>!oldTokens.has(row.ai_match_form.toLowerCase())));
-});
-test('fact filters keep exact-form evidence and have no hidden cap',()=>{
- const ctx={};vm.runInNewContext(read('text_workspace.js').toString(),ctx);
- const items=Array.from({length:12},(_,i)=>({occurrence_id:String(i),surface:'word'+i,occurrence_order:i,status:'RESOLVED',owners:[{baseword_key:'f'+i,display_family:'family'+i,current_hk_frequency_rank:2001,awl:1,msvl:'Science',matched_form_evidence:{awl:0,msvl:0,first_seen_hk_textbooks:i===11?'P5':null}}]}));
- const api=ctx.HKELE_TEXT_WORKSPACE;
- assert.equal(api.suggestions(items,new Set(),'P4').length,0);
- assert.equal(api.suggestions(items,new Set(),'P4',{filter:'all'}).length,12);
- assert.equal(api.suggestions(items,new Set(),'P4',{filter:'later'})[0].form,'word11');
- assert.equal(api.suggestions(items,new Set(),'P4',{filter:'academic'}).length,0);
-});
-
-test('CPB membership does not exclude a teacher-selected use',()=>{
- const ctx={};vm.runInNewContext(read('text_workspace.js').toString(),ctx);
- const item={occurrence_id:'the-0',surface:'the',status:'RESOLVED',owners:[{baseword_key:'the',display_family:'the',current_hk_frequency_rank:1,matched_form_evidence:{}}]};
- assert.equal(ctx.HKELE_TEXT_WORKSPACE.suggestions([item],new Set(['the']),null,{judgements:{'the-0':false}}).length,1);
 });

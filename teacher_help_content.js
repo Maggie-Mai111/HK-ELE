@@ -1,27 +1,28 @@
 globalThis.HKELE_TEACHER_HELP_CONTENT = {
+  "lookupWord": "stressed",
   "tasks": [
-    {
-      "title": "Check a lesson text",
-      "steps": [
-        "Paste your passage in Check a Text, then choose Check text.",
-        "Click a word to see its details."
-      ],
-      "view": "check",
-      "action": "Open Check a Text"
-    },
     {
       "title": "Look up a word",
       "steps": [
-        "Enter a word in Find words, then choose Search.",
-        "Your word appears first, with related forms below."
+        "Search for a word. The spelling you searched for appears first.",
+        "Click the spelling to open its word card, or choose Add to keep it."
       ],
-      "view": "browse",
-      "action": "Open Find words"
+      "mode": "lookup",
+      "action": "Try a word lookup"
+    },
+    {
+      "title": "Check a lesson text",
+      "steps": [
+        "Paste a passage and choose Check text.",
+        "Click a word in the passage to see its record in context."
+      ],
+      "mode": "text",
+      "action": "Try checking a text"
     }
   ],
   "keep": {
-    "title": "Keep and copy words",
-    "body": "Choose Add to save a word. In Selected words, add notes or copy your list.",
+    "title": "Keep words for a lesson",
+    "body": "Open Selected words to add a note, copy your list with or without notes, or download Excel.",
     "note": "Saved in this browser only."
   },
   "example": {
@@ -31,7 +32,7 @@ globalThis.HKELE_TEACHER_HELP_CONTENT = {
   "columnGroups": [
     {
       "title": "Words and lists",
-      "hint": "Word forms, families and the two views",
+      "hint": "Word forms, families and lists",
       "items": [
         [
           "Word / word form",
@@ -42,12 +43,12 @@ globalThis.HKELE_TEACHER_HELP_CONTENT = {
           "Related forms grouped together, such as stress, stressed and stressful. Their meanings can differ."
         ],
         [
-          "All word forms / Familiarity-rated forms",
-          "Choose All word forms for every spelling in HK-ELE. The smaller set keeps spellings rated as familiar in general English. Your class may know different words."
+          "Browse familiar forms",
+          "Find words searches the full database. In Word options, Browse familiar forms opens a smaller set. These forms are rated as familiar in general English. Your class may know different words."
         ],
         [
-          "90% / 95% core lists",
-          "The 90% core list matched at least 90 in every 100 words in each group of Hong Kong texts we studied. The 95% core list adds more words to reach at least 95. Repeated words count each time; your text may differ. Knowing around 95% of the words in a text is a research-based starting target for basic reading comprehension with some support. Use these core lists to help choose words to teach. Check which words your class still needs help with."
+          "90% / 95% / 98% core lists",
+          "90% is a short list to help plan vocabulary teaching. In 100 words, knowing 95 leaves about 5 unfamiliar. Knowing 98 leaves about 2. Research uses 95% as a starting point for reading with some help and 98% for more independent reading. The list names come from the Hong Kong texts in the study."
         ]
       ]
     },
@@ -79,7 +80,7 @@ globalThis.HKELE_TEACHER_HELP_CONTENT = {
         ],
         [
           "US grade reference",
-          "A US grade reference. Choose what suits your class."
+          "A grade reference for this spelling in US materials. Use the HK textbook field for the local record."
         ],
         [
           "Academic Word List (AWL)",
@@ -116,28 +117,40 @@ globalThis.HKELE_TEACHER_HELP_CONTENT = {
   ],
   "features": [
     [
+      "See more word forms",
+      "The spelling you searched for stays first. Related forms rated familiar appear first with it. Choose Show more forms to see the rest."
+    ],
+    [
+      "Filter the word list",
+      "Select a column heading to filter the list. For example, choose P5 in First seen in HK textbooks, then Grades 6–7 in US grade reference. Both records must match the same spelling."
+    ],
+    [
+      "Browse or download word lists",
+      "Open Word options in Find words to browse familiar forms, or choose a core list. Open Excel downloads and choose All forms or Familiar forms."
+    ],
+    [
       "Find words with AI",
-      "Describe the words you need. Review the suggested search, then choose Show matching words. An internet connection is needed."
+      "Try Music words, then choose Review search and Show matching words. AI suggests words for your topic and HK-ELE checks its records. Needs internet."
     ],
     [
-      "Highlights",
-      "In Check a Text, open Options → Highlights to change the colours, add sight-word underlines (CPB100), or choose Plain text. A word can have both marks."
+      "Highlight words",
+      "HK rank colours and CPB100 dotted underlines are on by default. Open Highlight words to change the rank band or mark a core list, AWL or MSVL."
     ],
     [
-      "Words to explain",
-      "Click a word and mark May need explaining. Your choices appear below the text. Choose Add to keep a word in Selected words."
+      "Review for my class",
+      "Choose a Class year, then choose Highlight words first seen in that year or later. A box marks these words in your text."
     ],
     [
-      "All word results",
-      "Find words and their sentences under More text tools → All word results."
+      "Core list coverage",
+      "Open Core list coverage and choose 90%, 95% or 98% to see how many words in your text match. Use the button below to highlight words outside the list."
     ],
     [
-      "Download the database",
-      "In Find words, choose Download full database or Download familiar forms."
+      "See a word in context",
+      "Click a word in the passage. In the word card, open Occurrences in this text and choose View all occurrences."
     ],
     [
       "Give feedback",
-      "Choose Rate this word on a word’s details, or Report a problem. A short feedback form opens with the word or page already filled in."
+      "Choose Rate this word in the word card or Report a problem. A short feedback form opens with the word or page already filled in."
     ]
   ]
 };

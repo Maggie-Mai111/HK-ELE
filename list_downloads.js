@@ -1,8 +1,8 @@
 (function(root){
   "use strict";
   function selection(scope,view,release){
-    if(scope!=="core"&&scope!=="core95")return null;
-    const target=scope==="core95"?"95":"90";
+    if(scope!=="core"&&scope!=="core95"&&scope!=="core98")return null;
+    const target=scope==="core98"?"98":scope==="core95"?"95":"90";
     const mode=view==="familiar"?"familiar":"all";
     const record=release?.exports?.[`${mode}-${target}`];
     return record?{...record,view:mode,target,key:`${mode}-${target}`}:null;
@@ -14,7 +14,7 @@
       const next=selection(scope,getView(),getRelease());
       if(next?.key!==current?.key){revision++;busy=false;status.hidden=true;}
       current=next;button.hidden=!next;button.disabled=busy;
-      if(next){button.textContent=busy?"Preparing download…":`Download ${next.target}% core list (.xlsx)`;button.setAttribute("aria-label",`Download ${next.target}% core list, ${next.view==="familiar"?"Familiarity-rated forms":"All word forms"}, Excel`);}
+      if(next){const label=next.view==="familiar"?"Familiar forms":"All forms";button.textContent=busy?"Preparing download…":label+" (.xlsx)";button.setAttribute("aria-label",`Download ${next.target}% core list · ${label} (.xlsx)`);}
     }
     async function download(){
       const item=current;if(!item||busy)return;
@@ -36,13 +36,19 @@
     return {refresh,download};
   }
   root.HKELE_LIST_DOWNLOAD={selection,create};
-  const button=root.document?.getElementById("download-selected-list");
-  if(!button)return;
-  const ui=create({button,status:document.getElementById("list-download-status"),getView:()=>root.HKELE_WORD_VIEW.get(),getRelease:()=>root.HKELE_LIST_DOWNLOADS_RELEASE,
-    getDataVersion:async()=>(await root.HKELE_STATIC_API.manifest()).metadata.data_version,
-    fetchFile:async url=>{const response=await fetch(url);if(!response.ok)throw new Error("Download failed");return response.arrayBuffer();},
-    digest:async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join(""),
-    save:(bytes,name)=>{const url=URL.createObjectURL(new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+  const buttons = [
+    ["all", "download-selected-list", "list-download-status"],
+    ["familiar", "download-familiar-list", "familiar-list-download-status"],
+  ];
+  const controls = buttons.flatMap(([view,id,statusId]) => {
+    const button = root.document?.getElementById(id);
+    if (!button) return [];
+    return create({button,status:document.getElementById(statusId),getView:()=>view,getRelease:()=>root.HKELE_LIST_DOWNLOADS_RELEASE,
+      getDataVersion:async()=>(await root.HKELE_STATIC_API.manifest()).metadata.data_version,
+      fetchFile:async url=>{const response=await fetch(url);if(!response.ok)throw new Error("Download failed");return response.arrayBuffer();},
+      digest:async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join(""),
+      save:(bytes,name)=>{const url=URL.createObjectURL(new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+    });
   });
-  root.HKELE_LIST_DOWNLOAD.refresh=ui.refresh;
+  root.HKELE_LIST_DOWNLOAD.refresh = scope => controls.forEach(ui=>ui.refresh(scope));
 })(globalThis);

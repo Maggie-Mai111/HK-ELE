@@ -40,3 +40,14 @@ test('the actual Web Check text handler uses the tolerant entry, keeping OCR and
  const app=read('app.js').toString();assert.match(app,/HKELE_TOKENIZER\.tokenizeTeacherText\(source, 500\)/);
  assert.doesNotMatch(read('text_workspace.js').toString(),/Try the English spelling of this word/);
 });
+
+test('the reader keeps direct word actions and removes separate lesson review panels', () => {
+ const html=read('index.html').toString();
+ assert.doesNotMatch(html,/id="preteach-panel"|id="text-tools"|Filter or save several words/);
+ assert.doesNotMatch(html,/id="reader-find"|Find a word in this text/);
+ assert.match(html,/id="passage-coverage"/);
+ const card=read('text_word_panel.js').toString();
+ assert.match(card,/data-inline-add/);
+ assert.match(card,/View all occurrences/);
+ assert.doesNotMatch(card,/Mark for explanation|May need explaining/);
+});

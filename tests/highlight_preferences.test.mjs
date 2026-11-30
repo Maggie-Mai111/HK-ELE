@@ -1,29 +1,41 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import '../text_workspace.js';
-const {readHighlights,rememberHighlights}=globalThis.HKELE_TEXT_WORKSPACE;
-const key='hkele.web.reader-display.v1';
-test('first-use display shows rank colour without marking teaching choices',()=>{
-  const writes=[];
-  assert.deepEqual(readHighlights({getItem:()=>null,setItem:(...args)=>writes.push(args)}),{common:false,hk:true});
-  assert.deepEqual(writes,[]);
+import policy from '../reader_highlight_policy.js';
+
+test('reader defaults colour HK ranks and mark sight words',()=>{
+  const input={rank:99,cpb:true,inList:true};
+  assert.equal(policy.marks(policy.defaults,input).rank?.value,'rank1');
+  assert.deepEqual(policy.marks(policy.plain,input),{rank:null,list:false,cpb:false});
+  assert.equal(policy.marks(policy.defaults,input).cpb,true);
+  assert.equal(policy.marks(policy.defaults,input).list,false);
 });
-test('Plain text and each optional mark persist across reloads',()=>{
-  const values=new Map();const storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
-  for(const [common,hk] of [[false,false],[true,false],[true,true],[false,true]]){
-    rememberHighlights(storage,common,hk);assert.deepEqual(readHighlights(storage),{common,hk});
+
+test('rank backgrounds, list marks and sight-word marks remain independent',()=>{
+  const settings={rank:'rank1',list:'90',cpb:true};
+  const marks=policy.marks(settings,{rank:1000,cpb:true,inList:true});
+  assert.equal(marks.rank?.value,'rank1');
+  assert.equal(marks.list,true);
+  assert.equal(marks.cpb,true);
+  assert.equal(policy.marks(settings,{rank:1001,inList:true}).rank,null);
+  assert.equal(policy.marks(policy.defaults,{rank:29888}).rank,null);
+  assert.equal(policy.listForCoverage('90','98'),'90');
+  assert.equal(policy.listForCoverage('outside','98'),'98');
+  assert.equal(policy.marks({...settings,list:'outside'},{rank:1000,inList:false}).list,true);
+});
+
+test('class-year marking includes the selected year and only recorded textbook years',()=>{
+  const settings={...policy.defaults,classYear:'S1'};
+  for(const firstSeen of ['P6',null,'','—','Grade 7','S7']){
+    assert.equal(policy.marks(settings,{firstSeen,inList:true,awl:true}).list,false,firstSeen);
   }
-});
-test('invalid or unavailable display storage keeps text checking usable',()=>{
-  for(const raw of ['{','null','[]','{"common":"false","hk":true}','{"common":false}'])
-    assert.deepEqual(readHighlights({getItem:()=>raw}),{common:false,hk:true});
-  const unavailable={getItem(){throw Error('denied');},setItem(){throw Error('full');}};
-  assert.deepEqual(readHighlights(unavailable),{common:false,hk:true});
-  assert.doesNotThrow(()=>rememberHighlights(unavailable,true,true));
-});
-test('display settings only write their own key, preserving teacher records and consent',()=>{
-  const values=new Map([['saved-words','stressed: note'],['consent','existing'],['hkele.web.first-visit-guide.v1','done']]);
-  rememberHighlights({setItem:(k,v)=>values.set(k,v)},false,false);
-  values.delete(key);
-  assert.deepEqual([...values],[['saved-words','stressed: note'],['consent','existing'],['hkele.web.first-visit-guide.v1','done']]);
+  for(const firstSeen of ['S1','S2','S6']){
+    const marks=policy.marks(settings,{firstSeen,rank:99,cpb:true});
+    assert.equal(marks.list,true,firstSeen);
+    assert.equal(marks.rank?.value,'rank1');
+    assert.equal(marks.cpb,true);
+  }
+  assert.equal(policy.markLabel(settings,'90'),'First seen in S1 or later');
+  assert.equal(policy.classYearAction('S1',false),'Highlight words first seen in S1 or later');
+  assert.equal(policy.classYears[7].label,'Secondary 1 (S1 / Form 1)');
+  assert.equal(policy.marks({...settings,classYear:'P3'},{firstSeen:'P3'}).list,true);
 });

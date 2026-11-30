@@ -67,7 +67,11 @@
     accepted = true;
     gate(false);
     close();
-    document.querySelector('.nav-button[data-view="home"]')?.click();
+    const heading = document.querySelector(".view.active h1");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({preventScroll:true});
+    }
   });
   dialog.querySelector(".privacy-back").addEventListener("click", close);
   dialog.querySelector(".privacy-withdraw").addEventListener("click", () => {

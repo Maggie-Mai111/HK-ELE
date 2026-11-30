@@ -588,3 +588,11 @@ button,input,select,textarea{font-size:18px}
 @media(max-width:600px){#passage-coverage select{display:block;margin:8px 0 0;}}
 
 .word-view-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-block:12px}.word-selection-label{margin:12px 0 0;font-weight:700}.word-view-controls button[aria-pressed="true"]{background:#12654f;color:white}.word-view-controls p{flex-basis:100%;margin:0;font-size:16px}
+
+#browse-view-status:empty { display: none; }
+#browse-view-status { margin: 0; }
+#browse-word-options [hidden] { display: none; }
+#word-downloads { margin-top: .35rem; }
+#word-downloads .download-actions { align-items: flex-start; flex-direction: column; gap: .35rem; }
+#word-downloads .download-actions p { margin: 0; }
+.word-download-buttons { display: flex; flex-wrap: wrap; gap: .4rem; }

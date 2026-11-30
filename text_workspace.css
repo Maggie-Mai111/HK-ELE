@@ -17,3 +17,5 @@
 .preteach-form+.preteach-form{border-top:1px solid #cbd8cf;margin-top:12px;padding-top:12px}
 .preteach-form details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 #text-tools>.workspace-disclosure{margin:12px 0 0}
+
+.passage-words .hk-third,.reader-legend .hk-third{background:#e4effa;color:#234b73}.passage-words .hk-medium,.reader-legend .hk-medium{background:#f8e9ef;color:#773d58}.passage-words .hk-high,.reader-legend .hk-high{background:#ecece5;color:#54543b}

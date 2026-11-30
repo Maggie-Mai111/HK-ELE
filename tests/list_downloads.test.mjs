@@ -16,5 +16,5 @@ test('wrong release or corrupted workbook is never saved',async()=>{
 });
 test('changing the list during download cancels the earlier selection',async()=>{
  let done;const gate=new Promise(resolve=>done=resolve);const f=fixture({fetchFile:async()=>{await gate;return new Uint8Array([1,2,3]).buffer;}});
- f.refresh('core');const pending=f.download();f.setView('familiar');f.refresh('core95');done();await pending;assert.equal(f.saved.length,0);assert.match(f.button.textContent,/95%/);await f.download();assert.equal(f.saved.at(-1),'familiar-95.xlsx');
+ f.refresh('core');const pending=f.download();f.setView('familiar');f.refresh('core95');done();await pending;assert.equal(f.saved.length,0);assert.match(f.button.textContent,/Familiar forms/);await f.download();assert.equal(f.saved.at(-1),'familiar-95.xlsx');
 });

@@ -1,0 +1,53 @@
+/* Bound the sticky word sidebar to the reading row, above the full-width results. */
+#text-side-boundary{display:contents;}
+@media(min-width:1180px){#view-check #text-side-boundary{display:block;grid-column:2;grid-row:1;min-width:0;align-self:stretch;}}
+
+#view-check :is(#checked-reader, #passage-coverage, .check-display-options) { min-inline-size: 0; }
+#view-check .check-display-options label { max-inline-size: 100%; min-inline-size: 0; }
+#view-check #reader-list-highlight { max-inline-size: 100%; min-inline-size: 0; }
+#view-check .check-display-options label:has(#reader-list-highlight) { flex-wrap: wrap; }
+@media (max-width: 1179px) {
+  #view-check #checked-workspace { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  #view-check .check-display-options label:has(#reader-list-highlight) { display: grid; width: 100%; }
+  #view-check #reader-list-highlight { width: 100%; font-size: clamp(16px, 4.8vw, 22px) !important; }
+}
+
+#view-check .reader-class-review { margin-block: 8px 16px; padding: 12px; background: #f5f8f6; border-radius: 8px; }
+#view-check .reader-class-review h3 { margin: 0 0 8px; }
+#view-check .reader-class-review p { margin: 8px 0 0; }
+#view-check .reader-class-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+#view-check .reader-class-controls label { display: flex; align-items: center; flex-wrap: wrap; min-width: 0; gap: 6px; }
+#view-check #reader-class-year { min-height: 44px; max-width: 100%; }
+#view-check #reader-class-highlight { min-height: 44px; max-width: 100%; white-space: normal; }
+@media (max-width: 500px) {
+  #view-check .reader-class-controls label { display: grid; width: 100%; }
+}
+#view-check .reader-highlight-actions { display:flex; gap:8px; flex-wrap:wrap; }
+#view-check #reader-hk { max-inline-size:100%; min-inline-size:0; }
+#view-check .check-display-options label:has(#reader-hk) { flex-wrap:wrap; }
+#view-check .passage-words .passage-word { text-decoration:none; }
+#view-check :is(.passage-words,.reader-legend) .list-highlight { text-decoration:underline solid #176b45; text-underline-offset:.2em; }
+#view-check :is(.passage-words,.reader-legend) .is-common { text-decoration:underline dotted #5d3890; text-underline-offset:.2em; }
+#view-check .passage-words .list-highlight.is-common { text-decoration-style:double; }
+/* The class-year frame preserves rank colour, sight-word underlining and focus. */
+#view-check :is(.passage-words,.reader-legend) .class-year-mark { box-shadow:0 0 0 2px #795018; }
+@media (forced-colors:active) {
+  #view-check :is(.passage-words,.reader-legend) .class-year-mark { border:2px solid CanvasText; }
+}
+@media (max-width:600px) {
+  #view-check .check-display-options label:has(#reader-hk) { display:grid; width:100%; }
+  #view-check #reader-hk { width:100%; font-size:clamp(16px,4.8vw,22px) !important; }
+}
+
+/* Keep reading and word records comfortably visible on laptop-height screens. */
+#view-check :is(.check-toolbar,#checked-reader,#passage-coverage,#text-word-panel,.check-compose)
+  :is(button,select,input:not([type=checkbox]):not([type=radio])) {
+  min-height:38px; line-height:1.35;
+}
+#view-check #passage-words .passage-word { min-height:0; line-height:inherit; }
+#view-check #checked-reader .passage-words { line-height:1.65; overflow-wrap:anywhere; }
+#view-check .check-compose textarea { padding:12px; line-height:1.55; }
+#view-check #text-word-panel dl :is(dt,dd) { min-width:0; overflow-wrap:anywhere; }
+#view-check .reader-class-review h3 { font-size:var(--work-copy); }

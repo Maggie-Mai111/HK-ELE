@@ -57,7 +57,7 @@ test('teacher scope controls contain only Full database and HK-ELE Word List',()
   assert.equal(contract.interpreterQuery('HK-ELE Word List root act'),'HK-ELE Word List root act');
 
   const html=readFileSync(join(root,'index.html'),'utf8');
-  assert.deepEqual([...html.matchAll(/class="scope(?: active)?" data-scope="([^"]+)"/g)].map(m=>m[1]).sort(),['core','core95','full']);
+  assert.deepEqual([...html.matchAll(/class="scope(?: active)?" data-scope="([^"]+)"/g)].map(m=>m[1]).sort(),['core','core95','core98','full']);
   assert.doesNotMatch(html,/Candidate|Candidate \+ reference|value="broader"/);
   assert.match(html,/<strong>90% core list<\/strong>/);
   assert.match(html,/<table id="family-table">/);

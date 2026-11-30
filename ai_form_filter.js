@@ -9,14 +9,14 @@
   const grades=["P1","P2","P3","P4","P5","P6","S1","S2","S3","S4","S5","S6"];
   const hasWordConditions=f=>[f.candidateWords,f.root,f.prefix,f.suffix,f.earliestObservedFrom,f.earliestObservedTo,f.awl,f.msvl,f.msvlSubjects,f.externalLevels,f.cpb100].some(v=>v!==undefined)||root.HKELE_EDUCATION_FILTERS.hasUsReferenceConditions(f);
   const label=v=>typeof v==="string"&&v.trim()&&!/^[\d.\s,;|+\-–—eE]+$/.test(v)?v.trim():null;
-  function formsFor(document,key,candidates=null){
+  function formsFor(document,key,candidates=null,allows=(family,form)=>!root.HKELE_WORD_VIEW||root.HKELE_WORD_VIEW.allowsForm(family,form)){
     const wordIndex=document.fields.indexOf("form");
     return (document.families[key]||[]).filter(row=>!candidates||candidates.has(norm(row[wordIndex]))).map(row=>{
       const form=Object.fromEntries(document.fields.map((field,i)=>[field,field!=="form"&&typeof row[i]==="number"&&row[i]<0?document.strings[-row[i]-1]:row[i]??null]));
       form.baseword_key=key;form.normalized_form=norm(form.form);
       form.external_level_reference=label(form.external_level_reference_teacher_display)??label(form.external_level_reference);
       return form;
-    }).filter(form=>!root.HKELE_WORD_VIEW||root.HKELE_WORD_VIEW.allowsForm(key,form.form));
+    }).filter(form=>allows(key,form.form));
   }
   function matches(form,f,common){
     if(form.lookup_only) return false;

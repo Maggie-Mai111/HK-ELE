@@ -18,7 +18,7 @@ function zipEntry(bytes,name){
 }
 test('full-database link points to the complete pinned workbook, separately from teaching-list export',()=>{
  const html=readFileSync(new URL('index.html',root),'utf8');
- assert.ok(html.includes('type="button">Download full database (.xlsx)</button>'));
+ assert.match(html, /id="word-downloads"[\s\S]*id="download-full-database"[^>]*>All forms \(\.xlsx\)[\s\S]*id="download-familiar-database"[^>]*>Familiar forms \(\.xlsx\)/);
  assert.ok(html.includes('id="download-full-database"'));assert.ok(html.includes('id="export-xlsx"'));
  const bytes=readFileSync(new URL(release.assetPath,root));
  assert.equal(bytes.length,release.byteSize);assert.equal(createHash('sha256').update(bytes).digest('hex'),release.sha256);

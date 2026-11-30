@@ -7,36 +7,6 @@
       $("#lesson-undo").classList.remove("hidden");
     }
     function forgetUndo() {state.undoList=null;$("#lesson-undo").classList.add("hidden");}
-    function hidePicker() { state.lessonSelection.clear(); state.lessonLimit=6; state.lessonQuery=""; $("#lesson-picker").classList.add("hidden"); }
-    function renderPicker(message = "") {
-      const host = $("#lesson-picker");
-      const choices = lesson.choicesFromResults(state.textItems.filter(item => !contractionDescription(item)));
-      host.classList.toggle("hidden", !choices.length);
-      if (!choices.length) { host.innerHTML = ""; return; }
-      const matches = choices.filter(choice => `${choice.selectedForms.join(" ")} ${choice.family.display_family}`.toLocaleLowerCase().includes((state.lessonQuery||"").trim().toLocaleLowerCase()));
-      const selected = choices.filter(choice => state.lessonSelection.has(choice.family.baseword_key));
-      host.innerHTML = `<input class="lesson-search" aria-label="Find a word in this text" placeholder="Find a word in this text" value="${esc(state.lessonQuery || "")}"><div class="lesson-choices">${matches.slice(0,state.lessonLimit).map(choice => {
-        const key = choice.family.baseword_key, existing = state.selected.find(item => item.baseword_key === key);
-        const complete = choice.selectedForms.every(form => existing?.selected_forms.includes(form));
-        return `<label class="lesson-choice"><input type="checkbox" data-lesson-pick="${esc(key)}" ${state.lessonSelection.has(key) ? "checked" : ""}><span><strong>${choice.selectedForms.map(esc).join(", ")}</strong><small>Family: ${esc(choice.family.display_family)}${complete ? " · In your list" : ""}</small></span></label>`;
-      }).join("")}</div>${matches.length ? "" : '<p class="hint">No matched words found. Try another word from your passage.</p>'}<div class="lesson-actions">${state.lessonLimit < matches.length ? `<button data-lesson-more>Show more words (${matches.length-state.lessonLimit} remaining)</button>` : ""}<button class="primary" data-lesson-add ${selected.length ? "" : "disabled"}>Add selected words (${selected.reduce((sum,choice) => sum+choice.selectedForms.length,0)})</button>${selected.length ? '<button data-lesson-clear>Clear selection</button>' : ""}<button data-lesson-open>Review selected words (${lesson.wordCount(state.selected)})</button></div><div data-picker-copy></div><p class="lesson-success" role="status">${esc(message)}</p>`;
-      root.HKELE_SELECTED_WORDS?.mount(host.querySelector("[data-picker-copy]"),()=>state.selected);
-      host.querySelector(".lesson-search").addEventListener("input",event=>{const position=event.target.selectionStart;state.lessonQuery=event.target.value;state.lessonLimit=6;renderPicker();const input=host.querySelector(".lesson-search");input.focus();input.setSelectionRange(position,position);});
-      host.querySelectorAll("[data-lesson-pick]").forEach(input => input.addEventListener("change", () => {
-        if(input.checked) state.lessonSelection.add(input.dataset.lessonPick); else state.lessonSelection.delete(input.dataset.lessonPick);
-        renderPicker(); host.querySelector(`[data-lesson-pick="${CSS.escape(input.dataset.lessonPick)}"]`)?.focus();
-      }));
-      host.querySelector("[data-lesson-more]")?.addEventListener("click", () => { state.lessonLimit += 6; renderPicker(); });
-      host.querySelector("[data-lesson-clear]")?.addEventListener("click", () => {state.lessonSelection.clear(); renderPicker();});
-      host.querySelector("[data-lesson-open]").hidden = lesson.wordCount(state.selected) === 0;
-      host.querySelector("[data-lesson-open]").addEventListener("click", () => showView("list"));
-      host.querySelector("[data-lesson-add]").addEventListener("click", () => {
-        rememberUndo();
-        const merged = lesson.mergeSelections(state.selected, selected, createLessonItem);
-        state.selected = merged.items; state.lessonSelection.clear(); const saved = saveList();
-        renderPicker(!saved ? "Added on this page. Save or export your changes." : merged.formsAdded ? `${merged.formsAdded} words saved.` : "These words are already saved.");
-      });
-    }
     function updateCounts() {
       const count=lesson.wordCount(state.selected);
       $("#lesson-word-count").textContent = `${count} selected ${count===1 ? "word" : "words"}`;
@@ -50,7 +20,7 @@
       if (empty) { $("#list-body").innerHTML=""; return; }
       const ordered = [...state.selected].sort((a,b)=>a.order-b.order);
       $("#list-body").innerHTML = ordered.map((item,index) => `<article class="lesson-card" data-list-key="${esc(item.baseword_key)}">
-        <div class="lesson-card-preview"><div class="lesson-card-heading"><span class="lesson-order">${index+1}</span><div class="lesson-form-links">${item.selected_forms.map(form=>`<button type="button" data-open-form="${esc(form)}" ${item.data_review_status ? "disabled" : ""}>${esc(form)}</button>`).join("")}</div></div><span class="hint">${item.record_type === "compound" ? "Compound" : `Family: ${esc(item.display_family)}`}</span>${item.data_review_status ? `<p class="hint">${esc(item.data_review_status)}</p>` : ""}<p class="lesson-note-preview">${esc(item.notes)}</p><p class="lesson-related-preview hint">${item.connections ? `Related: ${esc(item.connections)}` : ""}</p></div>
+        <div class="lesson-card-preview"><div class="lesson-card-heading"><span class="lesson-order">${index+1}</span><div class="lesson-form-links">${item.selected_forms.map(form=>`<button type="button" data-open-form="${esc(form)}" ${item.data_review_status ? "disabled" : ""}>${esc(form)}</button>`).join("")}</div></div><span class="hint">${item.record_type === "compound" ? esc(root.HKELE_COMPOUND_UI.label(item.expression)) : `Family: ${esc(item.display_family)}`}</span>${item.data_review_status ? `<p class="hint">${esc(item.data_review_status)}</p>` : ""}<p class="lesson-note-preview">${esc(item.notes)}</p><p class="lesson-related-preview hint">${item.connections ? `Related: ${esc(item.connections)}` : ""}</p></div>
         <details ${state.lessonOpen.has(item.baseword_key) ? "open" : ""}><summary><span class="lesson-edit-label">${state.lessonOpen.has(item.baseword_key) ? "Done" : item.notes ? "Edit note" : "Add note"}</span></summary>
         <div class="lesson-card-editor">
         <label>Teaching note (optional)<textarea class="notes" rows="2" placeholder="For example: compare reusable with disposable">${esc(item.notes)}</textarea></label>
@@ -83,7 +53,7 @@
       $$("[data-lesson-view]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.lessonView)));
       $("#undo-lesson").addEventListener("click",()=>{if(!state.undoList)return;state.selected=state.undoList;state.undoList=null;saveList();renderList();});
     }
-    return {renderList, renderPicker, bind, rememberUndo, hidePicker};
+    return {renderList, bind, rememberUndo};
   }
   root.HKELE_LESSON_WORKSPACE = {create};
 })(globalThis);

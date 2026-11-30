@@ -59,12 +59,33 @@ function teacherUseResult(result,ctx){
     }
     return record;
   }
+  function exactDisplayedForm(forms, word) {
+    const spelling = value => String(value ?? "").normalize("NFKC").trim().replace(/[’‘ʼ＇]/g, "'");
+    const exact = forms.find(form => spelling(form.form) === spelling(word));
+    if (exact) return exact;
+    const folded = forms.filter(form => apostropheNorm(form.form) === apostropheNorm(word));
+    return folded.length === 1 ? folded[0] : null;
+  }
+  function wordParts(form) {
+    const withheld = new Set(String(form?.phase1c_evidence_withheld_fields ?? "").toLowerCase().match(/[a-z_]+/g));
+    const root = withheld.has("root") ? null : form?.root ?? null;
+    return {
+      root,
+      meaning: root && !withheld.has("root_meaning") && form?.root_meaning_alignment_status === "MATCHED_UNIQUE_EXACT" ? form.root_meaning : null,
+      prefix: withheld.has("prefix") ? null : form?.prefix ?? null,
+      suffix: withheld.has("suffix") ? null : form?.suffix ?? null,
+    };
+  }
   function displayedWordEvidence(family, forms, currentWord = family.display_family) {
-    const word = apostropheNorm(currentWord);
-    const form = forms.find(item => apostropheNorm(item.form) === word || apostropheNorm(item.normalized_form) === word);
-    return {...family, browse_display_word: currentWord, browse_external_level_reference: form
-      ? teacherLevelLabel(form.external_level_reference_teacher_display) ?? teacherLevelLabel(form.external_level_reference)
-      : null};
+    const form = exactDisplayedForm(forms, currentWord);
+    const parts = wordParts(form);
+    return {...family, browse_display_word: currentWord,
+      browse_first_seen_hk_textbooks: form?.first_seen_hk_textbooks ?? null,
+      browse_awl: form?.awl ?? null, browse_msvl: form?.msvl ?? null,
+      browse_academic_subject_evidence: form?.academic_subject_evidence ?? null,
+      browse_external_level_reference: teacherLevelLabel(form?.external_level_reference_teacher_display) ?? teacherLevelLabel(form?.external_level_reference),
+      browse_root: parts.root, browse_root_meaning: parts.meaning, browse_prefix: parts.prefix, browse_suffix: parts.suffix,
+    };
   }
   const inflate = (fields, row) => teacherRecord(Object.fromEntries(fields.map((field, index) => [field, row?.[index] ?? null])));
 
@@ -136,6 +157,55 @@ function teacherUseResult(result,ctx){
     return /^[a-z0-9]$/.test(first) ? first : "_other";
   }
 
+  let columnBrowseCache;
+  async function browseByColumn(params, wordView) {
+    const filters = window.HKELE_BROWSE_COLUMN_FILTERS;
+    const selected = filters.validated(JSON.parse(params.get("column_filters")));
+    const scope = params.get("scope") || "full", sort = params.get("sort") || "overall";
+    const page = Math.max(1,Number(params.get("page")) || 1);
+    const requestedSize = Number(params.get("page_size"));
+    const pageSize = [10,25,50,100].includes(requestedSize) ? requestedSize : 25;
+    const cacheKey = JSON.stringify([wordView,scope,sort,selected]);
+    const words = filters.needsForms(selected);
+    if (columnBrowseCache?.key !== cacheKey) {
+      const promise = (async () => {
+        const [config,projection,formIndex] = await Promise.all([
+          manifest(),loadGzipJson("data/ai_full_projection.json.gz"),words ? aiFormEvidence() : null
+        ]);
+        const view = window.HKELE_WORD_VIEW, familiar = wordView === "familiar";
+        const permitted = familiar ? view.familiarForm : () => true;
+        const list = {core:"90",core95:"95",core98:"98"}[scope];
+        const hits = [];
+        const familyKeyIndex = projection.fields.indexOf("baseword_key");
+        for (const row of projection.rows) {
+          if (familiar && !view.eligible(row[familyKeyIndex])) continue;
+          const raw = inflate(projection.fields,row);
+          const family = {...(familiar ? view.project(raw,"familiar") : raw),word_view:wordView};
+          if (family.display_blocked || (list && !window.HKELE_COVERAGE_LISTS.inFamily(family,list)) ||
+            !filters.familyMatches(family,selected)) continue;
+          if (!words) {
+            hits.push({family});
+            continue;
+          }
+          for (const form of window.HKELE_AI_WORD_FILTER.formsFor(formIndex,family.baseword_key,null,permitted)) {
+            if (filters.formMatches(form,selected,wordParts)) hits.push({family,form:form.form});
+          }
+        }
+        const displayed = hit => hit.form || hit.family.display_family;
+        const rank = sort === "hk" ? "current_hk_frequency_rank" : "overall_frequency_order";
+        hits.sort((a,b) => (sort === "az" ? 0 : (a.family[rank] ?? Infinity) - (b.family[rank] ?? Infinity)) ||
+          displayed(a).localeCompare(displayed(b),"en") || a.family.baseword_key.localeCompare(b.family.baseword_key));
+        return {apiVersion:config.api_version,hits};
+      })();
+      columnBrowseCache = {key:cacheKey,promise};
+      promise.catch(() => { if (columnBrowseCache?.promise === promise) columnBrowseCache = undefined; });
+    }
+    const {apiVersion,hits} = await columnBrowseCache.promise;
+    return {api_version:apiVersion,scope,sort,page,page_size:pageSize,total_items:hits.length,available_items:hits.length,
+      result_unit:words ? "word" : "family",
+      families:hits.slice((page-1)*pageSize,page*pageSize).map(({family,form}) => form ? {...family,column_match_form:form} : family)};
+  }
+
   async function browse(params) {
     const config = await manifest();
     const proposedFilters = params.get("ai_filters");
@@ -157,6 +227,15 @@ function teacherUseResult(result,ctx){
       const start=(page-1)*pageSize;
       return {api_version:config.api_version,scope,sort,page,page_size:pageSize,total_items:size,available_items:size,families:rows.slice(start,start+pageSize).map(row=>inflate(config.browse_fields,row))};
     }
+    if (scope === "core98" && !filters) {
+      const projection=await loadGzipJson("data/ai_full_projection.json.gz");
+      const keyIndex=projection.fields.indexOf("baseword_key");
+      let rows=projection.rows.filter(row=>Object.hasOwn(window.HKELE_COVERAGE_98.members.all,row[keyIndex])).map(row=>inflate(projection.fields,row));
+      if(rows.length!==window.HKELE_COVERAGE_98.sources.all.families)throw new Error("Please reload the word data.");
+      const field=sort==="az"?"display_family":sort==="hk"?"current_hk_frequency_rank":"overall_frequency_order";
+      rows.sort((a,b)=>a[field]==null?b[field]==null?a.baseword_key.localeCompare(b.baseword_key):1:b[field]==null?-1:typeof a[field]==="string"?a[field].localeCompare(b[field],"en"):a[field]-b[field]||a.baseword_key.localeCompare(b.baseword_key));
+      return {api_version:config.api_version,scope,sort,page,page_size:pageSize,total_items:rows.length,available_items:rows.length,families:rows.slice((page-1)*pageSize,page*pageSize)};
+    }
     const info = config.browse?.[scope]?.[sort];
     if (!info) throw new Error("Unsupported Browse selection");
     if (filters) {
@@ -177,8 +256,8 @@ function teacherUseResult(result,ctx){
         }
         filterIndex = await aiFilterIndex();
       }
-      if(params.get("scope")==="core95") {
-        const within=allRows.filter(row=>window.HKELE_COVERAGE_LISTS.inFamily(row,"95"));allRows.splice(0,allRows.length,...within);
+      if(["core95","core98"].includes(params.get("scope"))) {
+        const within=allRows.filter(row=>window.HKELE_COVERAGE_LISTS.inFamily(row,params.get("scope")==="core98"?"98":"95"));allRows.splice(0,allRows.length,...within);
       }
       const execution = window.HKELE_AI_WORD_FILTER.hasWordConditions(filters)
         ? window.HKELE_AI_WORD_FILTER.apply(allRows, filters, await aiFormEvidence(), new Set(window.HKELE_CPB100.tokens))
@@ -347,13 +426,17 @@ function teacherUseResult(result,ctx){
   }
 
   async function viewRequest(path,options={}) {
-    const view=globalThis.HKELE_WORD_VIEW;if(!view||view.get()==="all"||new URL(path,location.href).searchParams.get("view")==="all")return request(path,options);
+    const view=globalThis.HKELE_WORD_VIEW;
     const url=new URL(path,location.href);
+    const wordView=!view||url.searchParams.get("view")==="all" ? "all" : view.get();
+    if(url.pathname.endsWith("/families")&&url.searchParams.has("column_filters"))return browseByColumn(url.searchParams,wordView);
+    if(wordView==="all")return request(path,options);
     if(url.pathname.endsWith("/families")){
       const config=await manifest(),projection=await loadGzipJson("data/ai_full_projection.json.gz");
-      let pool=projection.rows.map(row=>inflate(projection.fields,row)).filter(f=>view.eligible(f.baseword_key)).map(view.project);
+      const keyIndex=projection.fields.indexOf("baseword_key");
+      let pool=projection.rows.filter(row=>view.eligible(row[keyIndex])).map(row=>inflate(projection.fields,row)).map(row=>view.project(row));
       const scope=url.searchParams.get("scope")||"full",sort=url.searchParams.get("sort")||"overall",page=Math.max(1,Number(url.searchParams.get("page"))||1),size=Number(url.searchParams.get("page_size"))||25;
-      if(scope!=="full")pool=pool.filter(f=>globalThis.HKELE_COVERAGE_LISTS.inFamily(f,scope==="core95"?"95":"90"));
+      if(scope!=="full")pool=pool.filter(f=>globalThis.HKELE_COVERAGE_LISTS.inFamily(f,scope==="core98"?"98":scope==="core95"?"95":"90"));
       const filters=url.searchParams.get("ai_filters");let execution;
       if(filters){const proposed=JSON.parse(filters);if(proposed.scope==="candidate"&&scope==="full")pool=pool.filter(f=>f.candidate_member);execution=window.HKELE_AI_WORD_FILTER.hasWordConditions(proposed)?window.HKELE_AI_WORD_FILTER.apply(pool,proposed,await aiFormEvidence(),new Set(window.HKELE_CPB100.tokens)):window.HKELE_AI_FILTER_CONTRACT.applyToRows(pool,proposed,await aiFilterIndex());pool=execution.families;}
       else{const field=sort==="az"?"display_family":sort==="hk"?"current_hk_frequency_rank":"overall_frequency_order";pool.sort((a,b)=>a[field]==null?b[field]==null?a.baseword_key.localeCompare(b.baseword_key):1:b[field]==null?-1:typeof a[field]==="string"?a[field].localeCompare(b[field],"en"):a[field]-b[field]||a.baseword_key.localeCompare(b.baseword_key));}
@@ -361,9 +444,9 @@ function teacherUseResult(result,ctx){
     }
     const result=await request(path,options);
     if(url.pathname.includes("/families/"))return {...result,family:view.project(result.family),forms:result.forms.filter(f=>view.familiarForm(result.family.baseword_key,f.normalized_form||f.form)||norm(f.normalized_form||f.form)===norm(url.searchParams.get("retain_form")||""))};
-    if(url.pathname.endsWith("/search")){const owners=result.owners.filter(o=>o.match_classes.includes("FAMILY_LABEL_ONLY")?view.eligible(o.baseword_key):view.familiarForm(o.baseword_key,o.matched_form_evidence?.normalized_form||o.matched_form_evidence?.form||url.searchParams.get("q"))).map(view.project);return {...result,owners,alternatives:result.alternatives.map(view.project),status:owners.length>1?"AMBIGUOUS":owners.length?"RESOLVED":result.expression?"REGISTERED_EXPRESSION":"UNMATCHED",best_owner_count:owners.length};}
+    if(url.pathname.endsWith("/search")){const owners=result.owners.filter(o=>o.match_classes.includes("FAMILY_LABEL_ONLY")?view.eligible(o.baseword_key):view.familiarForm(o.baseword_key,o.matched_form_evidence?.normalized_form||o.matched_form_evidence?.form||url.searchParams.get("q"))).map(row=>view.project(row));return {...result,owners,alternatives:result.alternatives.map(row=>view.project(row)),status:owners.length>1?"AMBIGUOUS":owners.length?"RESOLVED":result.expression?"REGISTERED_EXPRESSION":"UNMATCHED",best_owner_count:owners.length};}
     if(result.occurrences)return {...result,occurrences:result.occurrences.map(view.item)};
     return result;
   }
-  window.HKELE_STATIC_API = {request:viewRequest, manifest, teacherRecord, displayedWordEvidence};
+  window.HKELE_STATIC_API = {request:viewRequest, manifest, teacherRecord, exactDisplayedForm, wordParts, displayedWordEvidence};
 })();

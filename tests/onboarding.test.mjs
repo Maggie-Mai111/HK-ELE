@@ -5,13 +5,13 @@ import {readFileSync} from 'node:fs';
 const root=new URL('../',import.meta.url),sandbox={};sandbox.globalThis=sandbox;
 vm.runInNewContext(readFileSync(new URL('onboarding_contract.js',root),'utf8'),sandbox);
 const guide=sandbox.HKELE_ONBOARDING_CONTRACT;
-const fresh=()=>({ready:true,view:'home',hasSavedWords:false,hasSelectedWords:false,hasDraft:false,hasCheckedText:false});
+const fresh=()=>({ready:true,view:'browse',hasSavedWords:false,hasSelectedWords:false,hasDraft:false,hasCheckedText:false});
 const memory=initial=>{const values=new Map(Object.entries(initial||{}));return {values,getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};};
 
 test('new invitation waits for consent and real application readiness without interrupting another page',()=>{
  const choice=guide.storageState(memory());
  assert.equal(guide.offer(fresh(),choice,false),true);
- for(const patch of [{ready:false},{view:'check'},{view:'browse'},{hasSavedWords:true},{hasDraft:true},{hasCheckedText:true}])assert.equal(guide.offer({...fresh(),...patch},choice,false),false);
+ for(const patch of [{ready:false},{view:'check'},{view:'home'},{hasLookupInput:true},{hasSavedWords:true},{hasDraft:true},{hasCheckedText:true}])assert.equal(guide.offer({...fresh(),...patch},choice,false),false);
  assert.equal(guide.offer(fresh(),choice,true),false);
 });
 test('dismissed guides and existing users retain replay but are not invited automatically again',()=>{
@@ -24,7 +24,7 @@ test('dismissed guides and existing users retain replay but are not invited auto
 });
 test('example planning preserves teacher input and an already checked passage',()=>{
  assert.equal(guide.start(fresh()).useExample,true);
- for(const patch of [{hasDraft:true},{hasCheckedText:true},{hasDraft:true,hasCheckedText:true}])assert.equal(guide.start({...fresh(),...patch}).useExample,false);
+ for(const patch of [{hasDraft:true},{hasCheckedText:true},{hasPreviousText:true},{hasDraft:true,hasCheckedText:true}])assert.equal(guide.start({...fresh(),...patch}).useExample,false);
  assert.equal(guide.start({...fresh(),hasCheckedText:true}).step,'explore');
  assert.equal(guide.start({...fresh(),hasDraft:true}).step,'check');
 });

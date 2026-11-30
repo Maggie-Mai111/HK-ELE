@@ -13,13 +13,7 @@
     const body=dialog.querySelector('.teacher-help-body');
     body.innerHTML = mode === 'columns'
       ? `<p class="help-intro">Choose a group to see what each column means.</p><div class="help-column-groups">${content.columnGroups.map(group=>`<details class="help-group"><summary><strong>${esc(group.title)}</strong><span>${esc(group.hint)}</span></summary>${entries(group.items)}</details>`).join('')}</div>`
-      : `<p class="help-intro">Try a short example, or follow the steps below.</p><div class="help-example-start"><button type="button" class="primary" data-start-onboarding>Try an example</button></div><div class="help-tasks">${content.tasks.map(task=>`<section class="help-task"><h2>${esc(task.title)}</h2><ol>${task.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol><button type="button" data-help-view="${esc(task.view)}">${esc(task.action)} →</button></section>`).join('')}</div><section class="help-keep"><h2>${esc(content.keep.title)}</h2><p>${esc(content.keep.body)}</p><p class="help-save-note">${esc(content.keep.note)}</p></section><details class="help-features"><summary>Help with other tools</summary>${entries(content.features)}</details>`;
-    body.querySelectorAll('[data-help-view]').forEach(button=>button.addEventListener('click',()=>{
-      const target=document.querySelector(`.nav-button[data-view="${button.dataset.helpView}"]`);
-      dialog.close();
-      target?.click();
-      document.querySelector(`#view-${button.dataset.helpView} input, #view-${button.dataset.helpView} textarea`)?.focus();
-    }));
+      : `<div class="help-tasks">${content.tasks.map(task=>`<section class="help-task"><h2>${esc(task.title)}</h2><ol>${task.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol><button type="button" data-start-onboarding="${esc(task.mode)}">${esc(task.action)} →</button></section>`).join('')}</div><section class="help-keep"><h2>${esc(content.keep.title)}</h2><p>${esc(content.keep.body)}</p><p class="help-save-note">${esc(content.keep.note)}</p></section><details class="help-features"><summary>Help with other tools</summary>${entries(content.features)}</details>`;
     dialog.scrollTop=0;
   }
   function open(mode, trigger) {

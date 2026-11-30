@@ -86,17 +86,20 @@ function workflow(api, reader) {
   vm.runInContext(app.slice(app.indexOf('  async function searchWordFamily('), app.indexOf('  window.HKELE_BROWSE_ADAPTER')), context);
   return {state, input, context, search:sort => context.searchWordFamily(sort), clears:() => clears, renders:() => renders};
 }
-test('search returns the whole family without opening details; Core miss keeps the Full route', async () => {
-  const source = resources(), flow = workflow(source.api, source.reader);
+test('manual search requests full results even while browsing a core list', async () => {
+  const source = resources(), requested = [];
+  const flow = workflow({request: path => {
+    requested.push(path);
+    return source.api.request(path);
+  }}, source.reader);
   await flow.search();
   assert.equal(flow.state.familySearch.groups[0].family.baseword_key, 'use');
   assert.ok(flow.state.familySearch.groups[0].forms.length > 10);
   assert.equal(flow.state.familySearch.sort, 'frequency-desc');
   flow.state.scope='core'; flow.input.value='fabric'; await flow.search();
-  assert.equal(flow.state.familySearch.outsideCore, true);
-  assert.equal(flow.state.familySearch.groups.length, 0);
-  flow.state.scope='full'; await flow.search();
   assert.equal(flow.state.familySearch.groups[0].family.baseword_key, 'fabric');
+  assert.equal(flow.state.scope, 'core');
+  assert.ok(requested.every(path => new URL(path, 'https://fixture.invalid').searchParams.get('view') === 'all'));
 });
 test('equal-best homonym owners are separate groups, without changing their accepted forms', async () => {
   const source = resources();
@@ -165,19 +168,18 @@ test('rendered results pin the query, keep form grades separate, and route View/
   const state = {selected:[], familySearch:{query:'destress',sort:'frequency-desc',loading:false,
     groups:[{...detail, frequencies:await source.reader.load('stress')}],frequencyError:false}};
   const esc = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
-  const context = vm.createContext({state, familyResults:results, $:get, $$:()=>[], esc,
+  const context = vm.createContext({state, familyResults:results, $:get, $$:()=>[], esc, HKELE_STATIC_API:source.api,
     tokens:(value,kind)=>globalThis.HKELE_EVIDENCE_TOKENS.chips(value,kind),subjectTokens:()=> '—',
     HKELE_EVIDENCE_TOKENS:globalThis.HKELE_EVIDENCE_TOKENS,
     blank:value=>value===null||value===undefined||String(value).trim()==='',normalized:value=>String(value||'').trim().toLowerCase(),
     integer:value => value === null || value === undefined ? '—' : String(value),
     shown:value => value === null || value === undefined ? '—' : esc(value),
     evidenceBadge:(_label, value) => value ? `<span>${esc(value)}</span>` : '',
-    hasAwl:form => Boolean(form?.awl), msvlDisplay:() => '', statusClass:()=>'core',statusLabel:()=>'HK-ELE Word List',
+    hasAwl:form => Boolean(form?.awl), msvlDisplay:() => '', familyListBadges:()=> '90% 95% 98%',
     rankBand:(rank, band)=>`${rank} · ${band}`, yes:value=>value?'Yes':'—',refreshSearchAddButtons:()=>{},
     openFamily:(...args)=>opened.push(args),addToList:(...args)=>added.push(args)});
   vm.runInContext(readFileSync(new URL('../compound_ui.js',import.meta.url),'utf8'),context);
   context.compoundUi=context.HKELE_COMPOUND_UI.create({state,esc,openFamily:context.openFamily,onChanged(){}});
-  vm.runInContext(app.slice(app.indexOf('  const MSVL_LABELS'),app.indexOf('  const state =')),context);
   vm.runInContext(app.slice(app.indexOf('  function msvlSubjects('),app.indexOf('  function hasAwl(')),context);
   vm.runInContext(app.slice(app.indexOf('  function renderFamilySearch()'), app.indexOf('  async function searchWordFamily(')), context);
   context.renderFamilySearch();

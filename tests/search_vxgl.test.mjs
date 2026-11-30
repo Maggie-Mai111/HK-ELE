@@ -8,7 +8,7 @@ import test from 'node:test';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 test('selected-word annotations agree with actual form records instead of inheriting family summaries',async()=>{
- const app=readFileSync(join(root,'app.js'),'utf8'),context=vm.createContext({});
+ const app=readFileSync(join(root,'app.js'),'utf8'),context=vm.createContext({HKELE_STATIC_API:webApi().api});
  vm.runInContext(app.slice(app.indexOf('  function hasAwl('),app.indexOf('  function rankBand(')),context);
  const detail=await webApi().api.request('/families/stress');
  const stressed=detail.forms.find(x=>x.form==='stressed'),stressors=detail.forms.find(x=>x.form==='stressors');
@@ -43,20 +43,18 @@ function webApi({lineEndings, corruptIntegrity = false, corruptShard = false} = 
   return {api: context.window.HKELE_STATIC_API, fail: path => { failPath = path; }};
 }
 
-test('text evidence and subject filters use the exact form, including negative and absent records', async () => {
+test('word-form subject filters use the exact form, including negative and absent records', async () => {
   const source=readFileSync(join(root,'app.js'),'utf8');
   const ctx=vm.createContext({
     blank:value=>value===null||value===undefined||value==='',
     normalized:value=>String(value||'').normalize('NFKC').trim().toLowerCase(),
   });
-  vm.runInContext(source.match(/const MSVL_LABELS = \{[\s\S]*?\};/)[0]+'\n'+source.match(/const MSVL_ORDER = \[[^\n]*\];/)[0],ctx);
+  vm.runInContext(readFileSync(join(root,'evidence_tokens.js'),'utf8'),ctx);
+  vm.runInContext('const MSVL_ORDER = HKELE_EVIDENCE_TOKENS.subjectLabels;',ctx);
   for (const [start,end] of [
     ['  function msvlSubjects(', '  function tokens('],
     ['  function hasAwl(', '  function wordFormEvidence('],
-    ['  function connections(', '  function evidenceItem('],
     ['  function academicTags(', '  let detailRequest'],
-    ['  function itemOwner(', '  // Display expansions'],
-    ['  function subjectText(', '  function passesFilters('],
   ]) vm.runInContext(source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start))),ctx);
   const {family,forms}=await webApi().api.request('/families/stress');
   const stressed=forms.find(form=>form.form==='stressed'),stressors=forms.find(form=>form.form==='stressors');
@@ -64,10 +62,7 @@ test('text evidence and subject filters use the exact form, including negative a
   assert.equal(ctx.selectedAcademicMatches(stressed,family,new Set(['Health'])),true);
   assert.equal(ctx.selectedAcademicMatches(stressors,family,new Set(['AWL'])),false);
   assert.equal(ctx.selectedAcademicMatches(null,family,new Set(['No record'])),true);
-  assert.equal(ctx.connections(null,family),'');
-  const item={owners:[{...family,matched_form_evidence:stressed}]};
-  assert.equal(ctx.subjectText(item),'AWL · MSVL: Health; Social Studies and History');
-  assert.doesNotMatch(ctx.subjectText(item),/Science|English Grammar/);
+
 });
 
 test('Web defaults to the full database and recovers failed manifest and letter loads', async () => {
@@ -116,4 +111,31 @@ test('Web matches the displayed form rather than the family grade union or its m
     assert.equal(row.browse_external_level_reference, expected, word);
     assert.equal(row.external_level_reference_display, family.external_level_reference_display);
   }
+});
+
+test('every browse row can use exact spelling evidence instead of a family aggregate', async () => {
+  const {api} = webApi();
+  const {families} = await api.request('/families?scope=full&sort=overall&page_size=25');
+  for (const key of ['the', 'be', 'to', 'in']) {
+    const oldRow = families.find(family => family.baseword_key === key);
+    const {forms} = await api.request('/families/' + key);
+    assert.ok(oldRow.browse_root || oldRow.browse_prefix || oldRow.browse_suffix);
+    const row = api.displayedWordEvidence(oldRow, forms);
+    for (const field of ['browse_root', 'browse_root_meaning', 'browse_prefix', 'browse_suffix'])
+      assert.equal(row[field], null, `${key} ${field}`);
+    assert.equal(row.browse_first_seen_hk_textbooks, forms.find(form => form.form === key)?.first_seen_hk_textbooks);
+  }
+  const {family, forms} = await api.request('/families/stress');
+  const stressed = api.displayedWordEvidence(family, forms, 'stressed');
+  assert.equal(stressed.browse_root, 'string / strict');
+  assert.equal(stressed.browse_root_meaning, 'tight, upright, stiff');
+  assert.equal(stressed.browse_first_seen_hk_textbooks, 'P5');
+  assert.equal(stressed.browse_external_level_reference, 'Grade 6');
+  assert.equal(stressed.browse_awl, 1);
+  const missing = api.displayedWordEvidence({...family, textbook_first_seen_level:'P1', awl:1, msvl:'Health'}, forms, 'no such spelling');
+  for (const field of ['browse_first_seen_hk_textbooks','browse_awl','browse_msvl','browse_root'])
+    assert.equal(missing[field], null);
+  const variants = (await api.request('/families/met')).forms;
+  assert.equal(api.wordParts(api.exactDisplayedForm(variants, 'MET')).root, null);
+  assert.equal(api.wordParts(api.exactDisplayedForm(variants, 'met')).root, 'met / meta');
 });
