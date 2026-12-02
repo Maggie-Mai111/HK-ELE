@@ -11,6 +11,12 @@ function resources(){
  return ctx.window.HKELE_STATIC_API;
 }
 const keys=r=>Array.from(r.owners,o=>o.baseword_key).sort();
+test('constructor is looked up as a real spelling, not an inherited object property',async()=>{
+ const result=await resources().request('/search?q=constructor&view=all');
+ assert.ok(result.owners.length);
+ assert.ok(result.owners.every(owner=>typeof owner.baseword_key==='string'&&owner.baseword_key));
+ assert.ok(!result.owners.some(owner=>owner.match_classes.includes('REGISTERED_PRONOUN_USE')));
+});
 
 test('ordinary at prefers the preposition but currency and quoted readings stay available',async()=>{
  const api=resources();

@@ -72,6 +72,7 @@
       heading.tabIndex = -1;
       heading.focus({preventScroll:true});
     }
+    document.dispatchEvent(new Event("hkele:consent-accepted"));
   });
   dialog.querySelector(".privacy-back").addEventListener("click", close);
   dialog.querySelector(".privacy-withdraw").addEventListener("click", () => {

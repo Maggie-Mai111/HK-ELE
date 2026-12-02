@@ -21,12 +21,12 @@
   const columnWeights = {family:9, status:9.5, overall:6.5, hk:8, first_seen:8, external:9,
     academic:7, subjects:9, root:6.5, root_meaning:8.5, prefix:4.5, suffix:4.5, view:5, add:5};
   const views = ["home", "browse", "check", "list"];
-  const defaultView = "browse";
+  const defaultView = "home";
   const MSVL_ORDER = globalThis.HKELE_EVIDENCE_TOKENS.subjectLabels;
   const browseFilters = globalThis.HKELE_BROWSE_COLUMN_FILTERS;
   const matchedBrowseForm = row => row?.column_match_form || row?.ai_match_form;
   const state = {
-    coverageTarget:"90", scope: "full", sort: "overall", page: 1, pageSize: 25, total: 0, rows: [],
+    coverageTarget:"95", scope: "full", sort: "overall", page: 1, pageSize: 25, total: 0, rows: [],
     aiFilters: null, aiRestore: null, familySearch:null, columnFilters:{}, browseResultUnit:"family",
     library:initialLibrary, lessonEditVersion:0, selected:initialLesson.items, lessonTitle:initialLesson.title, lessonSelection:new Set(), lessonLimit:6, lessonOpen:new Set(), undoList:null, columns: loadColumns(), detail: null, selectedForm: "", formFilter: "",
     formFilters: {hk:new Set(), first:new Set(), external:new Set(), academic:new Set()},
@@ -43,7 +43,6 @@
   const shown = value => blank(value) ? "—" : esc(value);
   const integer = value => blank(value) ? "—" : Number(value).toLocaleString();
   const decimal = value => blank(value) ? "—" : Number(value).toLocaleString(undefined, {maximumFractionDigits: 6});
-  const overallRank = value => blank(value) ? "Unranked" : integer(value);
   const generalAvailability = family => family.general_evidence_status === "UNAVAILABLE_NOT_ZERO" || blank(family.bawf_family_zipf) ? "—" : "Available";
   const browseShown = value => blank(value) ? "—" : esc(value);
   const browseInteger = value => blank(value) ? "—" : Number(value).toLocaleString();
@@ -55,7 +54,7 @@
     const lists = globalThis.HKELE_COVERAGE_LISTS.familyMemberships(family);
     if (!lists.length) return '<span class="set-pill other">Full database</span>';
     return `<span class="core-list-badges">${caption ? "<small>Core lists</small>" : ""}${lists.map(target =>
-      `<span class="set-pill core">${target}%<span class="core-list-badge-caption"> core list</span></span>`
+      `<span class="set-pill core" title="${esc(globalThis.HKELE_COVERAGE_LISTS.labels[target])}">${target}%<span class="core-list-badge-caption"> list</span></span>`
     ).join("")}</span>`;
   }
 
@@ -67,24 +66,24 @@
     return result.identity_exception?.teacher_display || "";
   }
 
-  function msvlSubjects(...values) { return globalThis.HKELE_EVIDENCE_TOKENS.msvlSubjects(...values); }
-  function msvlDisplay(...values) {
-    const subjects = msvlSubjects(...values);
-    return subjects.length ? `MSVL: ${subjects.join("; ")}` : "";
-  }
-  function tokens(value, kind) { return globalThis.HKELE_EVIDENCE_TOKENS.chips(value, kind); }
-  function subjectTokens(...values) { return tokens(msvlSubjects(...values), "subject"); }
+  const {badge, chips, recordBadges, msvlSubjects} = globalThis.HKELE_EVIDENCE_TOKENS;
   function hasAwl(form, family) {
     const value = form ? form.awl : family?.awl;
     return value === true || value === 1 || value === "1";
   }
-  function wordFormEvidence(form) {
-    return {...globalThis.HKELE_STATIC_API.wordParts(form), awl:hasAwl(form,null), msvl:form?.msvl ?? null,
-      subjects:form?.academic_subject_evidence ?? null};
+  function wordFormBadges(form, awlLabel) {
+    return recordBadges({
+      ...globalThis.HKELE_STATIC_API.wordParts(form),
+      firstSeen: form?.first_seen_hk_textbooks,
+      external: form?.external_level_reference,
+      awl: hasAwl(form, null),
+      msvl: form?.msvl,
+      subjects: form?.academic_subject_evidence,
+    }, awlLabel);
   }
   const teacherBandLabel = value => String(value ?? "").replace(/\b(\d+)k\b/gi, (_, number) => (Number(number) * 1000).toLocaleString("en"));
   function rankBand(rank, band) {
-    const parts = [blank(rank) ? "" : integer(rank), blank(band) ? "" : esc(teacherBandLabel(band))].filter(Boolean);
+    const parts = [blank(rank) ? "" : integer(rank), blank(band) ? "" : teacherBandLabel(band)].filter(Boolean);
     return parts.length ? parts.join(" · ") : "—";
   }
 
@@ -158,10 +157,6 @@
     }));
   }
 
-  function evidenceBadge(label, value, tone = "neutral") {
-    if (blank(value)) return "";
-    return `<span class="evidence-badge tone-${tone}"><span>${esc(label)}</span><strong>${esc(value)}</strong></span>`;
-  }
   function browseRowAdded(row) {
     const word = matchedBrowseForm(row);
     return state.selected.some(item=>item.baseword_key===row.baseword_key && (!word || item.selected_forms.some(form=>normalized(form)===normalized(word))));
@@ -260,19 +255,25 @@
     const manual = Object.keys(state.columnFilters).length > 0;
     $("#family-body").innerHTML = state.rows.length ? state.rows.map((row, rowIndex) => {
       const matchingForm = matchedBrowseForm(row);
+      const evidence = recordBadges({
+        firstSeen: row.browse_first_seen_hk_textbooks, external: row.browse_external_level_reference,
+        awl: hasAwl({awl:row.browse_awl}, null), msvl: row.browse_msvl,
+        subjects: row.browse_academic_subject_evidence, root: row.browse_root,
+        meaning: row.browse_root_meaning, prefix: row.browse_prefix, suffix: row.browse_suffix,
+      });
       const cells = {
-        family: `<td class="family-cell"><button class="family-link" data-view-family="${esc(row.baseword_key)}" data-browse-row="${rowIndex}">${esc(matchingForm || row.display_family)}</button>${matchingForm ? `<small>Family: ${esc(row.display_family)}</small>` : ""}</td>`,
+        family: `<td class="family-cell"><button class="family-link" data-view-family="${esc(row.baseword_key)}" data-browse-row="${rowIndex}">${esc(matchingForm || row.display_family)}</button>${matchingForm ? `<small class="family-reference">Family: ${esc(row.display_family)}</small>` : ""}</td>`,
         status: `<td class="status-cell">${familyListBadges(row)}</td>`,
         overall: `<td class="overall-cell">${browseInteger(row.overall_frequency_order)}</td>`,
         hk: `<td class="hk-cell"><strong>${browseInteger(row.current_hk_frequency_rank)}</strong><span class="hint">${browseShown(teacherBandLabel(row.current_hk_frequency_band))}</span></td>`,
-        first_seen: `<td class="evidence-cell first-seen-cell">${evidenceBadge("", row.browse_first_seen_hk_textbooks, "textbook") || "—"}</td>`,
-        external: `<td class="evidence-cell external-cell">${evidenceBadge("", row.browse_external_level_reference, "external") || "—"}</td>`,
-        academic: `<td class="evidence-cell academic-cell">${hasAwl({awl:row.browse_awl}, null) ? evidenceBadge("", "AWL", "subject") : "—"}</td>`,
-        subjects: `<td class="evidence-cell subjects-cell">${subjectTokens(row.browse_msvl, row.browse_academic_subject_evidence)}</td>`,
-        root: `<td class="morph-cell root-cell">${tokens(row.browse_root,"root")}</td>`,
-        root_meaning: `<td class="morph-cell root-meaning-cell">${tokens(row.browse_root_meaning,"meaning")}</td>`,
-        prefix: `<td class="morph-cell affix-cell">${browseShown(row.browse_prefix)}</td>`,
-        suffix: `<td class="morph-cell affix-cell">${browseShown(row.browse_suffix)}</td>`,
+        first_seen: `<td class="evidence-cell first-seen-cell">${evidence.firstSeen}</td>`,
+        external: `<td class="evidence-cell external-cell">${evidence.external}</td>`,
+        academic: `<td class="evidence-cell academic-cell">${evidence.awl}</td>`,
+        subjects: `<td class="evidence-cell subjects-cell">${evidence.msvl}</td>`,
+        root: `<td class="morph-cell root-cell">${evidence.root}</td>`,
+        root_meaning: `<td class="morph-cell root-meaning-cell">${evidence.meaning}</td>`,
+        prefix: `<td class="morph-cell affix-cell">${evidence.prefix}</td>`,
+        suffix: `<td class="morph-cell affix-cell">${evidence.suffix}</td>`,
         view: `<td class="action-cell"><button data-view-family="${esc(row.baseword_key)}" data-browse-row="${rowIndex}">View</button></td>`,
         add: `<td class="action-cell"><button class="primary" data-add-family="${esc(row.baseword_key)}" data-browse-row="${rowIndex}" ${browseRowAdded(row) ? "disabled" : ""}>${browseRowAdded(row) ? "Added ✓" : "Add"}</button></td>`,
       };
@@ -295,10 +296,10 @@
   }
 
   let browseRequest = 0;
-  async function loadFamilies() {
+  async function loadFamilies({resetResults = false} = {}) {
     const ticket = ++browseRequest, table = $("#browse-table-shell");
     const manual = Object.keys(state.columnFilters).length > 0;
-    if (manual || state.browseResultUnit === "word") {
+    if (resetResults || manual || state.browseResultUnit === "word") {
       $("#browse-result-count").textContent = "Finding matches…";
       $("#family-body").innerHTML = '<tr><td colspan="14">Finding matches…</td></tr>';
       $("#prev-page").disabled = true;
@@ -334,11 +335,25 @@
   }
 
   function syncBrowseControls() {
+    const familiar = globalThis.HKELE_WORD_VIEW.get() === "familiar";
+    const counts = globalThis.HKELE_WORD_VIEW.counts();
+    const targets = {core:"90", core95:"95", core98:"98"};
     $$(".scope").forEach(node => {
-      const active = node.dataset.scope === state.scope;
+      const scope = node.dataset.scope;
+      const active = scope === state.scope;
       node.classList.toggle("active", active);
       node.setAttribute("aria-pressed", String(active));
+      node.querySelector("span").textContent = (scope === "full" ? counts.full : counts[targets[scope]]).toLocaleString() + " families";
     });
+    const list = $('.scope[aria-pressed="true"] strong').textContent;
+    const edition = familiar ? "Familiar forms" : "All forms";
+    const summary = state.scope === "full" ? (familiar ? edition : list) : `${list} · ${edition}`;
+    $("#browse-list-current").textContent = summary;
+    $("#change-word-view").textContent = familiar ? "Use all forms" : "Use familiar forms";
+    const viewStatus = $("#browse-view-status");
+    viewStatus.textContent = summary;
+    viewStatus.hidden = state.scope === "full" && !familiar;
+    $("#use-all-forms").hidden = !familiar;
     const search = state.familySearch;
     $("#sort-select").innerHTML = search
       ? '<option value="frequency-desc">Most frequent forms</option><option value="frequency-asc">Least frequent forms</option><option value="az">A–Z</option><option value="za">Z–A</option>'
@@ -346,13 +361,21 @@
     $("#sort-select").value = search ? search.sort : state.sort;
     $("#page-size").value = String(state.pageSize);
     globalThis.HKELE_LIST_DOWNLOAD?.refresh(state.scope);
-    const target = {core:"90", core95:"95", core98:"98"}[state.scope];
+    const target = targets[state.scope];
     for (const id of ["#download-full-database","#download-familiar-database"]) {
       const button = $(id);
       if (button) button.hidden = Boolean(target);
     }
-    const downloadLabel = $("#word-download-label");
-    if (downloadLabel) downloadLabel.textContent = target ? "Download the " + target + "% core list" : "Download the database";
+  }
+
+  function changeBrowseWordForms(edition) {
+    globalThis.HKELE_WORD_VIEW.set(edition);
+    clearAiForManualBrowseChange();
+    state.page = 1;
+    clearFamilySearch();
+    $("#browse-list-selector").open = false;
+    $("#browse-list-selector > summary").focus();
+    loadFamilies({resetResults:true});
   }
 
   function clearAiForManualBrowseChange() {
@@ -383,7 +406,13 @@
     ["#browse-table-shell", ".browse-results-bar", "#view-browse .table-scroll-hint", "#view-browse .pagination"].forEach(selector => $(selector).hidden = active);
     host.hidden = !active;
     if (!search) { host.innerHTML = ""; return; }
-    host.innerHTML = `<div class="family-search-toolbar"><div><h2 tabindex="-1" id="family-search-title">Results for “${esc(search.query)}”</h2>${search.loading ? "<p>Finding related words…</p>" : search.groups.length > 1 ? `<p>${search.groups.length} matching word families</p>` : ""}</div><div class="family-search-actions"><button type="button" id="change-search-options">Browse options</button><button type="button" id="clear-word-search">Back to word list</button></div></div>
+    const mainGroups = search.groups.filter(group => !group.otherUse).length;
+    const otherGroups = search.groups.length - mainGroups;
+    const groupCount = otherGroups
+      ? `${mainGroups} main word ${mainGroups === 1 ? "family" : "families"} · ${otherGroups} other recorded ${otherGroups === 1 ? "use" : "uses"}`
+      : `${search.groups.length} matching word families`;
+    host.innerHTML = `<div class="family-search-toolbar"><div><h2 tabindex="-1" id="family-search-title">Results for “${esc(search.query)}”</h2>${search.loading ? "<p>Finding related words…</p>" : (search.groups.length > 1 || otherGroups) ? `<p>${groupCount}</p>` : ""}</div><div class="family-search-actions"><button type="button" id="change-search-options">Browse options</button><button type="button" id="clear-word-search">Back to word list</button></div></div>
+      ${!search.loading && otherGroups && !mainGroups ? '<p class="search-feedback">No main word family is recorded for this spelling. Open <strong>Other recorded use</strong> to check the available matches.</p>' : ""}
       ${search.message ? `<p class="search-feedback">${esc(search.message)}</p>` : ""}
       ${search.expression ? compoundUi.html(search.expression,"Find words") : ""}${search.expressionLayerStatus === "UNAVAILABLE" ? '<p class="hint">Connect or update the wordlist to check compound words.</p>' : ""}
       ${search.frequencyError ? '<p class="family-search-note" role="status">Frequency sorting is temporarily unavailable. You can still view and choose words.<button type="button" class="family-search-retry" id="retry-word-frequencies">Retry sorting</button></p>' : ""}
@@ -394,32 +423,36 @@
         const preview = familyResults.previewForms(allForms, family.baseword_key);
         const forms = expanded ? allForms : preview;
         const rows = forms.map(({form, isSearch}) => {
-          const parts = globalThis.HKELE_STATIC_API.wordParts(form);
+          const evidence = wordFormBadges(form);
           return `<tr${isSearch ? ' class="search-hit"' : ""}><th scope="row"><button type="button" class="form-search-link" data-search-view data-group="${groupIndex}" data-form="${esc(form.form)}">${esc(form.form)}</button>${isSearch ? '<span class="your-search">Your search</span>' : ""}</th>
-            <td>${evidenceBadge("", form.first_seen_hk_textbooks, "textbook") || "—"}</td><td>${evidenceBadge("", form.external_level_reference, "external") || "—"}</td>
-            <td>${hasAwl(form, null) ? "AWL" : "—"}</td><td>${subjectTokens(form.msvl, form.academic_subject_evidence)}</td>
-            <td>${tokens(parts.root,"root")}</td><td>${tokens(parts.meaning,"meaning")}</td><td>${shown(parts.prefix)}</td><td>${shown(parts.suffix)}</td>
+            <td>${evidence.firstSeen}</td><td>${evidence.external}</td>
+            <td>${evidence.awl}</td><td>${evidence.msvl}</td>
+            <td>${evidence.root}</td><td>${evidence.meaning}</td><td>${evidence.prefix}</td><td>${evidence.suffix}</td>
             <td><button type="button" data-search-view data-group="${groupIndex}" data-form="${esc(form.form)}">View</button></td><td><button type="button" class="primary" data-search-add data-group="${groupIndex}" data-form="${esc(form.form)}">Add</button></td></tr>`;
         }).join("");
         const remaining = allForms.length - preview.length;
         const toggle = expanded ? "Show fewer forms" : `Show ${remaining} more ${remaining === 1 ? "form" : "forms"}`;
         const count = forms.length === allForms.length ? `${forms.length} ${forms.length === 1 ? "form" : "forms"}` : `${forms.length} of ${allForms.length} forms shown`;
-        return `<section class="family-search-group" aria-label="${esc(family.display_family)} word family">
+        const groupHtml = `<section class="family-search-group" aria-label="${esc(family.display_family)} word family">
           <header class="family-search-heading">
             <div class="family-search-identity"><h3>Word family: ${esc(family.display_family)}</h3>${familyListBadges(family, true)}</div>
             <dl class="family-search-ranks">
               <div><dt>Overall rank</dt><dd>${integer(family.overall_frequency_order)}</dd></div>
-              <div><dt>HK rank / band</dt><dd>${rankBand(family.current_hk_frequency_rank, family.current_hk_frequency_band)}</dd></div>
+              <div><dt>HK rank / band</dt><dd>${esc(rankBand(family.current_hk_frequency_rank, family.current_hk_frequency_band))}</dd></div>
             </dl>
           </header>
+          ${group.otherUse ? '<p class="family-search-note">This word form is also recorded in another word family. Check the details for that use.</p>' : ""}
           <div class="family-form-preview"><span>${count}</span>${remaining ? `<button type="button" data-show-all-forms="${groupIndex}" aria-expanded="${expanded}">${toggle}</button>` : ""}</div>
           <div class="family-search-scroll" tabindex="0" role="region" aria-label="All word forms in the ${esc(family.display_family)} family"><table class="family-search-table"><colgroup>${[12,10,10,9,13,7,13,6,6,7,7].map(width => `<col style="width:${width}%">`).join("")}</colgroup><thead><tr><th scope="col">Word</th><th scope="col" title="Earliest recorded appearance of this word form in the sampled Hong Kong textbooks">First seen in HK textbooks</th><th scope="col" title="US grade reference for this word form; not a Hong Kong curriculum level">US grade reference</th><th scope="col">Academic Word List (AWL)</th><th scope="col">Middle School Vocabulary List (MSVL)</th><th scope="col">Greek/Latin root</th><th scope="col">Root meaning</th><th scope="col">Prefix</th><th scope="col">Suffix</th><th scope="col">View</th><th scope="col">Add</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+        return group.otherUse
+          ? `<details class="other-family-use" data-other-family="${groupIndex}" ${search.expandedUses?.has(family.baseword_key) ? "open" : ""}><summary>Other recorded use · Family: ${esc(family.display_family)}</summary>${groupHtml}</details>`
+          : groupHtml;
       }).join("")}
       <div data-search-uses></div>
       `;
     $("#change-search-options").addEventListener("click", () => {
       const options=$("#browse-search-options");
-      $("#browse-word-options").open = true;
+      $("#browse-list-selector").open = true;
       options.style.scrollMarginTop=`${Math.ceil($(".site-header").getBoundingClientRect().height)+16}px`;
       options.focus({preventScroll:true}); options.scrollIntoView({block:"start"});
     });
@@ -427,6 +460,11 @@
     $("#retry-word-frequencies")?.addEventListener("click", () => searchWordFamily(search.sort));
     host.querySelectorAll('[data-search-view]').forEach(button => button.addEventListener("click", () => openFamily(search.groups[Number(button.dataset.group)].family.baseword_key, button.dataset.form)));
     host.querySelectorAll('[data-search-add]').forEach(button => button.addEventListener("click", () => addToList(search.groups[Number(button.dataset.group)].family, button.dataset.form, "Find words")));
+    host.querySelectorAll("[data-other-family]").forEach(details => details.addEventListener("toggle", () => {
+      const key = search.groups[Number(details.dataset.otherFamily)].family.baseword_key;
+      search.expandedUses ||= new Set();
+      if (details.open) search.expandedUses.add(key); else search.expandedUses.delete(key);
+    }));
     host.querySelectorAll("[data-show-all-forms]").forEach(button => button.addEventListener("click", () => {
       const key = search.groups[Number(button.dataset.showAllForms)].family.baseword_key;
       search.expandedGroups ||= new Set();
@@ -450,15 +488,16 @@
       const result = await json(`/search?q=${encodeURIComponent(query)}&view=all`);
       if (!current()) return;
       Object.assign(state.familySearch,{expression:result.expression,expressionLayerStatus:result.expression_layer_status});
-      const owners = [...new Map((result.owners || []).filter(owner => !owner.blocked).map(owner => [owner.baseword_key, owner])).values()];
+      const owners = familyResults.searchCandidates(result);
       if (!owners.length) {
         Object.assign(state.familySearch, {loading:false, message:result.expression ? "" : identityNote(result) || "No automatic match. Try another spelling or word form."});
       } else {
         const groups = await Promise.all(owners.map(async owner => {
           const [detail, frequency] = await Promise.all([json(`/families/${encodeURIComponent(owner.baseword_key)}?view=all`), familyFrequency.load(owner.baseword_key).then(value => ({value}), () => ({error:true, value:{}}))]);
-          return {...detail, frequencies:frequency.value, frequencyError:Boolean(frequency.error)};
+          return {...detail, ...familyResults.classifySearchGroup(owner, detail, query), frequencies:frequency.value, frequencyError:Boolean(frequency.error)};
         }));
         if (!current()) return;
+        groups.sort(familyResults.compareSearchGroups);
         Object.assign(state.familySearch, {loading:false, groups, frequencyError:groups.some(group => group.frequencyError)});
       }
       renderFamilySearch();
@@ -514,27 +553,25 @@
   function exactForm(detail) {
     return globalThis.HKELE_STATIC_API.exactDisplayedForm(detail.forms, state.selectedForm);
   }
-  function evidenceItem(label, value) {
-    const content = label === "Greek/Latin root" ? tokens(value,"root") : label === "Root meaning" ? tokens(value,"meaning")
-      : label.startsWith("Middle School Vocabulary") ? subjectTokens(value) : shown(value);
+  function evidenceItem(label, content) {
     return `<div class="evidence-item"><span>${esc(label)}</span><strong>${content}</strong></div>`;
   }
   function inlineWordRecords(form, family) {
-    const evidence = wordFormEvidence(form);
-    const field = (label, value) => value && value !== "—"
+    const evidence = wordFormBadges(form, "Listed");
+    const field = (label, value) => value !== "—"
       ? `<div><dt>${esc(label)}</dt><dd>${value}</dd></div>` : "";
     const group = (title, fields, layout = "grid") => fields
       ? `<section class="inline-record-group"><h3>${esc(title)}</h3><dl class="inline-record-${layout}">${fields}</dl></section>` : "";
-    const stages = field("First seen in HK textbooks", evidenceBadge("", form?.first_seen_hk_textbooks, "textbook")
-      || '<span class="inline-no-record">No HK textbook record</span>')
-      + field("US grade reference", evidenceBadge("", form?.external_level_reference, "external"))
-      + field("HK family rank", evidenceBadge("", blank(family.current_hk_frequency_rank) ? "" : integer(family.current_hk_frequency_rank)));
-    const lists = field("Academic Word List (AWL)", evidence.awl ? evidenceBadge("", "Listed", "subject") : "")
-      + field("Middle School Vocabulary List (MSVL)", subjectTokens(evidence.msvl, evidence.subjects));
-    const parts = field("Greek/Latin root", tokens(evidence.root, "root"))
-      + field("Root meaning", tokens(evidence.meaning, "meaning"))
-      + field("Prefix", evidenceBadge("", evidence.prefix))
-      + field("Suffix", evidenceBadge("", evidence.suffix));
+    const stages = field("First seen in HK textbooks", evidence.firstSeen === "—"
+      ? '<span class="inline-no-record">No HK textbook record</span>' : evidence.firstSeen)
+      + field("US grade reference", evidence.external)
+      + field("HK family rank", badge(integer(family.current_hk_frequency_rank)));
+    const lists = field("Academic Word List (AWL)", evidence.awl)
+      + field("Middle School Vocabulary List (MSVL)", evidence.msvl);
+    const parts = field("Greek/Latin root", evidence.root)
+      + field("Root meaning", evidence.meaning)
+      + field("Prefix", evidence.prefix)
+      + field("Suffix", evidence.suffix);
     return group("Year and frequency", stages) + group("Word lists", lists, "stack") + group("Word parts", parts);
   }
   function distinct(values) {
@@ -614,8 +651,8 @@
     const open = definition.open || selectedInTier;
     const rows = visibleForms.map(form => {
       const picked = form.form_key === selected?.form_key;
-      const evidence = wordFormEvidence(form);
-      return `<tr class="${picked ? "selected-form" : ""}"><td class="sticky-word"><button class="family-link" data-select-form="${esc(form.form_key)}">${esc(form.form)}</button>${picked ? '<span class="selected-marker">Selected word</span>' : ""}</td><td>${shown(form.first_seen_hk_textbooks)}</td><td>${shown(form.external_level_reference)}</td><td>${evidence.awl ? "AWL" : "—"}</td><td>${subjectTokens(evidence.msvl,evidence.subjects)}</td><td>${tokens(evidence.root,"root")}</td><td>${tokens(evidence.meaning,"meaning")}</td><td>${shown(evidence.prefix)}</td><td>${shown(evidence.suffix)}</td><td><button class="primary" data-add-form="${esc(form.form_key)}">Add</button></td></tr>`;
+      const evidence = wordFormBadges(form);
+      return `<tr class="${picked ? "selected-form" : ""}"><td class="sticky-word"><button class="family-link" data-select-form="${esc(form.form_key)}">${esc(form.form)}</button>${picked ? '<span class="selected-marker">Selected word</span>' : ""}</td><td>${evidence.firstSeen}</td><td>${evidence.external}</td><td>${evidence.awl}</td><td>${evidence.msvl}</td><td>${evidence.root}</td><td>${evidence.meaning}</td><td>${evidence.prefix}</td><td>${evidence.suffix}</td><td><button class="primary" data-add-form="${esc(form.form_key)}">Add</button></td></tr>`;
     }).join("");
     return `<details class="form-tier form-tier-${definition.key}" ${open ? "open" : ""}><summary><span><strong>${esc(definition.label)}</strong></span><span class="tier-count">${visibleForms.length.toLocaleString()} shown of ${total.toLocaleString()}</span></summary><div class="form-table-shell" tabindex="0" aria-label="Complete word form information"><table class="form-detail-table"><colgroup>${[12,11,11,8,15,9,15,6,6,7].map(width=>`<col style="width:${width}%">`).join("")}</colgroup><thead><tr><th scope="col" class="sticky-word">Word</th><th scope="col">First seen in HK textbooks</th><th scope="col">US grade reference</th><th scope="col">Academic Word List (AWL)</th><th scope="col">Middle School Vocabulary List (MSVL)</th><th scope="col">Greek/Latin root</th><th scope="col">Root meaning</th><th scope="col">Prefix</th><th scope="col">Suffix</th><th scope="col">Add</th></tr></thead><tbody>${rows || '<tr><td colspan="10" class="tier-empty">No word forms match these filters.</td></tr>'}</tbody></table></div></details>`;
   }
@@ -629,7 +666,9 @@
   function renderWord(openFilter = "") {
     const detail = state.detail; if (!detail) return;
     const family = detail.family, selected = exactForm(detail), filter = normalized(state.formFilter);
-    const selectedEvidence = wordFormEvidence(selected);
+    const selectedEvidence = wordFormBadges(selected, "Listed");
+    const overallBadge = blank(family.overall_frequency_order) ? "Unranked" : badge(integer(family.overall_frequency_order));
+    const hkBadge = badge(rankBand(family.current_hk_frequency_rank, family.current_hk_frequency_band));
     const forms = detail.forms.filter(form => (!filter || normalized(form.form).includes(filter)) && formPassesFilters(form, family));
     const tierTotals = Object.fromEntries(FORM_TIER_DEFINITIONS.map(definition => [definition.key, detail.forms.filter(form => formTier(form) === definition.key).length]));
     const tierTables = FORM_TIER_DEFINITIONS.filter(definition => tierTotals[definition.key] > 0).map(definition => formTierTable(definition, forms.filter(form => formTier(form) === definition.key), tierTotals[definition.key], selected, family)).join("");
@@ -650,10 +689,10 @@
         ${fromPassage ? '<div class="word-passage-actions">' + actions + '</div>' : ""}
         <div class="word-card-evidence">
           <section class="word-evidence-group" aria-labelledby="word-teaching-title"><h2 id="word-teaching-title">Teaching records</h2><p class="hint">The textbook stage is the earliest record of this spelling in the sampled Hong Kong textbooks.</p><div class="evidence-grid">
-            ${evidenceItem("First seen in HK textbooks", selected?.first_seen_hk_textbooks)}
-            ${evidenceItem("US grade reference", selected?.external_level_reference)}
-            ${evidenceItem("Academic Word List (AWL)", selectedEvidence.awl ? "Yes" : null)}
-            ${evidenceItem("Middle School Vocabulary List (MSVL)", msvlDisplay(selectedEvidence.msvl,selectedEvidence.subjects))}
+            ${evidenceItem("First seen in HK textbooks", selectedEvidence.firstSeen)}
+            ${evidenceItem("US grade reference", selectedEvidence.external)}
+            ${evidenceItem("Academic Word List (AWL)", selectedEvidence.awl)}
+            ${evidenceItem("Middle School Vocabulary List (MSVL)", selectedEvidence.msvl)}
           </div></section>
           <section class="word-evidence-group" aria-labelledby="word-parts-title"><h2 id="word-parts-title">Word parts</h2><div class="evidence-grid">
             ${evidenceItem("Greek/Latin root", selectedEvidence.root)}
@@ -662,8 +701,8 @@
             ${evidenceItem("Suffix", selectedEvidence.suffix)}
           </div></section>
           <section class="word-evidence-group word-family-frequency" aria-labelledby="word-frequency-title"><h2 id="word-frequency-title">Family frequency</h2><div class="evidence-grid">
-            ${evidenceItem("Overall family rank", overallRank(family.overall_frequency_order))}
-            ${evidenceItem("HK family rank / band", rankBand(family.current_hk_frequency_rank, family.current_hk_frequency_band))}
+            ${evidenceItem("Overall family rank", overallBadge)}
+            ${evidenceItem("HK family rank / band", hkBadge)}
           </div></section>
         </div>
       </article>
@@ -671,17 +710,17 @@
       <details class="family-summary workspace-disclosure"><summary>About this word family <span>Frequency and textbook information</span></summary>
         <div class="family-summary-head"><div><p class="eyebrow">Family summary</p><h2>${esc(family.display_family)}</h2></div>${familyListBadges(family, true)}</div>
         <div class="evidence-grid summary-grid">
-          ${evidenceItem("Overall family rank", overallRank(family.overall_frequency_order))}
-          ${evidenceItem("HK family rank / band", rankBand(family.current_hk_frequency_rank, family.current_hk_frequency_band))}
-          ${evidenceItem("First seen in HK textbooks · this family", family.textbook_first_seen_level)}
-          ${evidenceItem("Academic Word List (AWL)", family.awl ? "Yes" : null)}
-          ${evidenceItem("Middle School Vocabulary List (MSVL)", msvlDisplay(family.msvl))}
+          ${evidenceItem("Overall family rank", overallBadge)}
+          ${evidenceItem("HK family rank / band", hkBadge)}
+          ${evidenceItem("First seen in HK textbooks · this family", badge(family.textbook_first_seen_level, "textbook"))}
+          ${evidenceItem("Academic Word List (AWL)", badge(hasAwl(null, family) ? "Listed" : null, "subject"))}
+          ${evidenceItem("Middle School Vocabulary List (MSVL)", chips(msvlSubjects(family.msvl), "subject"))}
         </div>
         <details class="level-note"><summary>Frequency and sources</summary>
           <p>Counts show how often this word family occurs in each source. The combined frequency score determines the overall rank. The General frequency value uses the Zipf scale, where higher values mean more frequent use.</p>
           <div class="evidence-grid summary-grid">
-            ${evidenceItem("Combined frequency score", blank(family.overall_frequency_value) ? null : Number(family.overall_frequency_value).toFixed(3))}
-            ${evidenceItem("General frequency (Zipf scale)", family.bawf_family_zipf)}
+            ${evidenceItem("Combined frequency score", shown(blank(family.overall_frequency_value) ? null : Number(family.overall_frequency_value).toFixed(3)))}
+            ${evidenceItem("General frequency (Zipf scale)", shown(family.bawf_family_zipf))}
             ${evidenceItem("Occurrences in educational materials", integer(family.educational_tokens))}
             ${evidenceItem("Occurrences in ICE-HK", integer(family.ice_hk_tokens))}
             ${evidenceItem("Occurrences in GloWbE-HK", integer(family.glowbe_hk_tokens))}
@@ -713,7 +752,14 @@
     }
     if (sourceLabel === "Check a text") textWorkspace.mountPassageContext?.($(".word-card-actions"), checkedForm, state.reviewOccurrence, true);
     $("[data-add-selected]").addEventListener("click", () => addToList(family, selected?.form || state.selectedForm, sourceLabel));
-    $$('[data-select-form]').forEach(button => button.addEventListener("click", () => { state.selectedForm = detail.forms.find(form => form.form_key === button.dataset.selectForm)?.form || state.selectedForm; renderWord(); }));
+    $$('[data-select-form]').forEach(button => button.addEventListener("click", () => {
+      state.selectedForm = detail.forms.find(form => form.form_key === button.dataset.selectForm)?.form || state.selectedForm;
+      renderWord();
+      const title = $("#word-view-title");
+      title.tabIndex = -1;
+      title.focus({preventScroll:true});
+      window.scrollTo({top:0, behavior:"instant"});
+    }));
     $$('[data-add-form]').forEach(button => button.addEventListener("click", () => addToList(family, detail.forms.find(form => form.form_key === button.dataset.addForm)?.form || family.display_family, sourceLabel)));
     [["hk", "#form-filter-hk"], ["first", "#form-filter-first"], ["external", "#form-filter-external"], ["academic", "#form-filter-academic"]].forEach(([key, selector]) => {
       bindMultiFilter($(selector), state.formFilters[key], () => renderWord(key));
@@ -850,36 +896,16 @@
   function bind() {
     bindBrowseFilters();
     $$(".nav-button").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
-    $("#open-word-downloads").addEventListener("click", () => {
-      $("#browse-word-options").open = true;
-      const downloads = $("#word-downloads");
-      downloads.open = true;
-      downloads.querySelector("summary").focus({preventScroll:true});
-      downloads.scrollIntoView({block:"nearest"});
-    });
-    $("#change-word-view").addEventListener("click", event => {
-      const button = event.currentTarget;
-      globalThis.HKELE_WORD_VIEW.set(button.dataset.wordView);
+    $("#open-word-downloads").addEventListener("click", () => $("#word-downloads").showModal());
+    $("#change-word-view").addEventListener("click", () => {
       const familiar = globalThis.HKELE_WORD_VIEW.get() === "familiar";
-      button.dataset.wordView = familiar ? "all" : "familiar";
-      button.textContent = familiar ? "Back to full database" : "Browse familiar forms";
-      $("[data-current-word-view]").hidden = !familiar;
-      $("#browse-view-status").textContent = familiar ? "Browsing familiar forms" : "";
-      const counts = globalThis.HKELE_WORD_VIEW.counts();
-      $$(".scope").forEach(scopeButton => {
-        const scope = scopeButton.dataset.scope;
-        const target = scope === "core98" ? "98" : scope === "core95" ? "95" : "90";
-        scopeButton.querySelector("span").textContent = (scope === "full" ? counts.full : counts[target]).toLocaleString() + " families";
-      });
-      state.page = 1;
-      clearAiForManualBrowseChange();
-      clearFamilySearch();
-      loadFamilies();
+      changeBrowseWordForms(familiar ? "all" : "familiar");
     });
+    $("#use-all-forms").addEventListener("click", () => changeBrowseWordForms("all"));
     $$(".scope").forEach(button => button.addEventListener("click", () => {
-      clearAiForManualBrowseChange(); state.scope=button.dataset.scope; state.page=1; syncBrowseControls();
-      loadFamilies();
-      if (state.familySearch) clearFamilySearch();
+      clearAiForManualBrowseChange(); state.scope=button.dataset.scope; state.page=1;
+      if (state.familySearch) clearFamilySearch(); else syncBrowseControls();
+      loadFamilies({resetResults:true});
     }));
     $("#sort-select").addEventListener("change", event => {
       if (state.familySearch) { state.familySearch.sort=event.target.value; renderFamilySearch(); return; }
@@ -900,10 +926,10 @@
     });
     $("#check-button").addEventListener("click", checkText);
     $("#clear-text").addEventListener("click", clearTextWorkspace);
-    $$('input[name="coverage-target"]').forEach(input=>input.addEventListener("change",()=>{
-      state.coverageTarget=input.value;
+    $("#coverage-list").addEventListener("change", event => {
+      state.coverageTarget = event.target.value;
       textWorkspace.syncComparisonTarget();
-    }));
+    });
     $("#coverage-outside").addEventListener("click",textWorkspace.showOutsideList);
     $("#clear-list").addEventListener("click", () => { if(state.selected.length && !confirm("Remove all words from this lesson?")) return; workspace.rememberUndo(); state.selected=[]; saveList(); renderList(); });
     $("#export-xlsx").addEventListener("click", exportExcel);
@@ -941,12 +967,7 @@
     hasCheckedText:state.checkedText !== null && !$("#checked-workspace").hidden,
     hasLookupInput:$("#browse-search").value.length > 0,
     lookupReady:Boolean(state.familySearch?.groups.length && !state.familySearch.loading),
-    lookupFromBrowse:state.wordReturn?.view === "browse",
-    lookupSelected:state.selected.some(item => item.selected_forms.some(form =>
-      normalized(form) === normalized(state.view === "word" ? state.selectedForm : state.familySearch?.query))),
     hasSavedWords:state.library.lessons.some(item => item.items.length > 0),
-    hasSelectedWords:state.selected.length > 0,
-    wordFromText:state.wordReturn?.view === "check" && !!state.reviewOccurrence,
     inlineWordFromText:state.view === "check" && textWorkspace.hasActiveWord(),
     eligibleIds:state.textAudit.filter(item => item.status === "RESOLVED" && item.owners?.length === 1 && !item.owners[0].blocked && !item.owners[0].display_blocked).map(item => item.occurrence_id),
   })});

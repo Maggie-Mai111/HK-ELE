@@ -27,6 +27,35 @@
     const preferred = rows.filter(row => row.isSearch || root.HKELE_WORD_VIEW.familiarForm(key, row.form.normalized_form || row.form.form));
     return preferred.length ? preferred : rows.slice(0, 1);
   }
+  // Search presentation only: keep every accepted relation without changing text analysis.
+  function searchCandidates(result) {
+    const candidates = new Map();
+    for (const [list, alternative] of [[result.owners || [], false], [result.alternatives || [], true]]) {
+      for (const owner of list) {
+        if (owner.blocked || owner.display_blocked || candidates.has(owner.baseword_key)) continue;
+        candidates.set(owner.baseword_key, {...owner, searchAlternative:alternative});
+      }
+    }
+    return [...candidates.values()];
+  }
+  function classifySearchGroup(owner, detail, query) {
+    const evidence = owner.matched_form_evidence;
+    // The compact search index can omit flags. Read the exact form's full record.
+    const matchedForm = detail.forms.find(form => evidence?.form_key && form.form_key === evidence.form_key)
+      || detail.forms.find(form => form.form === evidence?.form)
+      || detail.forms.find(form => normalize(form.form) === normalize(query));
+    const classes = owner.match_classes || [];
+    const useReason = owner.searchAlternative || classes.includes('SECONDARY_RECORDED_READING')
+      ? 'alternative-recorded-use'
+      : matchedForm?.lookup_only === 1 || classes.includes('CONDITIONAL_LOOKUP_ONLY')
+        ? 'lookup-only' : 'primary';
+    return {matchedForm, otherUse:useReason !== 'primary', useReason};
+  }
+  function compareSearchGroups(a, b) {
+    return Number(a.otherUse) - Number(b.otherUse)
+      || (a.family.overall_frequency_order ?? Infinity) - (b.family.overall_frequency_order ?? Infinity)
+      || a.family.display_family.localeCompare(b.family.display_family, 'en');
+  }
   function bucket(key) {
     let h = 2166136261;
     for (const byte of new TextEncoder().encode(key)) h = Math.imul(h ^ byte, 16777619) >>> 0;
@@ -70,5 +99,5 @@
     let ticket = 0;
     return {next:() => ++ticket, cancel:() => ++ticket, current:value => value === ticket};
   }
-  root.HKELE_WORD_FAMILY_RESULTS = Object.freeze({normalize, frequency, sortedForms, previewForms, bucket, createReader, createRequestGate});
+  root.HKELE_WORD_FAMILY_RESULTS = Object.freeze({normalize, frequency, sortedForms, previewForms, searchCandidates, classifySearchGroup, compareSearchGroups, bucket, createReader, createRequestGate});
 })(globalThis);

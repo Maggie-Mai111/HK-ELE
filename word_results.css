@@ -51,3 +51,50 @@
 #view-check .check-compose textarea { padding:12px; line-height:1.55; }
 #view-check #text-word-panel dl :is(dt,dd) { min-width:0; overflow-wrap:anywhere; }
 #view-check .reader-class-review h3 { font-size:var(--work-copy); }
+
+/* Visible reading controls; explanations live in the illustrated Quick guide. */
+#view-check #checked-workspace:has(#text-word-panel[hidden]) { grid-template-columns:minmax(0,1fr); }
+#view-check #text-side-boundary:has(#text-word-panel[hidden]) { display:none; }
+#view-check .highlight-tool { container-type:inline-size; container-name:highlight; margin:10px 0; padding:10px 12px; border:1px solid #8ebaaa; border-radius:9px; background:#f1f7f3; }
+#view-check .highlight-heading { display:flex; align-items:center; gap:8px; color:#0c6450; margin-bottom:8px; }
+#view-check .highlight-heading h3 { margin:0; font-size:17px; line-height:1.4; }
+#view-check .highlight-heading svg { flex:none; }
+#view-check .highlight-groups { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+#view-check .highlight-group { min-width:0; }
+#view-check .highlight-group-heading { display:flex; justify-content:space-between; align-items:center; gap:6px; min-height:25px; margin-bottom:4px; }
+#view-check .highlight-group-heading label { font-size:14px; font-weight:700; }
+#view-check .highlight-sample { font-size:12px; padding:1px 4px; border-radius:3px; flex:none; }
+#view-check .sample-colour { background:#d9ede2; color:#145b3d; }
+#view-check .sample-list { text-decoration:underline dotted #5d3890; text-underline-offset:.2em; }
+#view-check .sample-year { box-shadow:0 0 0 1.5px #795018; }
+#view-check .highlight-tool select { min-width:0; max-width:100%; min-height:40px; padding:7px 9px; font-size:15px!important; }
+#view-check .highlight-group select { width:100%; }
+#view-check .year-fields { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin-top:8px; padding-top:8px; border-top:1px solid #d4e2d9; }
+#view-check .year-fields>label { font-size:14px; font-weight:650; }
+#view-check .year-fields>select { width:auto; flex:0 1 180px; }
+#view-check #reader-year-match { border:0; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:12px; }
+#view-check #reader-year-match label { display:flex; align-items:center; gap:5px; min-height:40px; font-size:14px; }
+#view-check .mark-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding-top:10px; }
+#view-check .mark-actions button { min-height:40px; padding:7px 12px; font-size:14px; }
+#view-check #mark-pending { font-size:14px; color:#805000; }
+#view-check .reader-mark-status { margin:8px 0; font-size:13px; line-height:1.5; }
+#view-check .reader-mark-status>strong { display:block; font-size:13px; margin-bottom:4px; }
+#view-check #reader-mark-summary { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:13px; }
+#view-check .applied-layer { display:inline-flex; align-items:baseline; flex-wrap:wrap; gap:4px; max-width:100%; overflow-wrap:anywhere; }
+#view-check [hidden] { display:none!important; }
+@container highlight (max-width:650px) {
+ #view-check .highlight-groups { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 12px; }
+ #view-check #highlight-years { grid-column:1/-1; }
+ #view-check #highlight-years .highlight-group-heading { justify-content:flex-start; gap:12px; }
+}
+@container highlight (max-width:420px) {
+ #view-check .highlight-groups { grid-template-columns:1fr; gap:7px; }
+ #view-check .highlight-group-heading { justify-content:flex-start; gap:12px; }
+ #view-check .highlight-tool select { font-size:16px!important; }
+ #view-check .year-fields>select { flex-basis:100%; width:100%; }
+ #view-check .mark-actions button { padding:7px 9px; }
+ #view-check #reader-year-match label { min-height:44px; }
+}
+
+#view-check .reader-heading { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; }
+#view-check .reader-heading .hint { margin:0; font-size:14px; }

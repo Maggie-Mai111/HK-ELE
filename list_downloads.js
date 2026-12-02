@@ -14,7 +14,11 @@
       const next=selection(scope,getView(),getRelease());
       if(next?.key!==current?.key){revision++;busy=false;status.hidden=true;}
       current=next;button.hidden=!next;button.disabled=busy;
-      if(next){const label=next.view==="familiar"?"Familiar forms":"All forms";button.textContent=busy?"Preparing download…":label+" (.xlsx)";button.setAttribute("aria-label",`Download ${next.target}% core list · ${label} (.xlsx)`);}
+      if(next){
+        const edition=next.view==="familiar"?"Familiar forms":"All forms";
+        const list=root.HKELE_COVERAGE_LISTS?.labels[next.target] ?? next.target+"% list";
+        button.textContent=busy?"Preparing download…":`${list} — ${edition} (.xlsx)`;
+      }
     }
     async function download(){
       const item=current;if(!item||busy)return;

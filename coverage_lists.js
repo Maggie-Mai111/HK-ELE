@@ -1,6 +1,7 @@
 (function(root) {
   "use strict";
-  const lists = {get "98"(){return {label:"98% core list",families:root.HKELE_COVERAGE_98.sources[root.HKELE_WORD_VIEW?.get()||"all"].families};},get "90"(){return {label:"90% core list",families:root.HKELE_WORD_VIEW?.counts()["90"]??1625};},get "95"(){return {label:"95% core list",families:root.HKELE_WORD_VIEW?.counts()["95"]??2767};}};
+  const labels = Object.freeze({"90":"90% list","95":"95% list","98":"98% list"});
+  const lists = {get "98"(){return {label:labels["98"],families:root.HKELE_COVERAGE_98.sources[root.HKELE_WORD_VIEW?.get()||"all"].families};},get "90"(){return {label:labels["90"],families:root.HKELE_WORD_VIEW?.counts()["90"]??1625};},get "95"(){return {label:labels["95"],families:root.HKELE_WORD_VIEW?.counts()["95"]??2767};}};
   const familyView = family => family?.word_view === "familiar" ? "familiar" : "all";
   function inFamily(family,target="90") {
     if(!family)return false;
@@ -14,5 +15,5 @@
   function occurrenceInList(item,target="90") {return item.status==="RESOLVED"&&item.owners?.length===1&&inForm(item.owners[0],target);}
   function summarize(items,target="90") {const included=items.filter(item=>occurrenceInList(item,target)).length;return {total:items.length,included,outside:items.length-included,percent:items.length?100*included/items.length:null};}
   const familyMemberships = family => ["90", "95", "98"].filter(target => inFamily(family, target));
-  root.HKELE_COVERAGE_LISTS={lists,inFamily,inForm,occurrenceInList,summarize,familyMemberships};
+  root.HKELE_COVERAGE_LISTS={labels,lists,inFamily,inForm,occurrenceInList,summarize,familyMemberships};
 })(globalThis);

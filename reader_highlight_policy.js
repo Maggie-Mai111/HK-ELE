@@ -11,8 +11,8 @@
     {value:"rank6", start:10001, end:29887, label:"10,001–29,887", background:"#e9e5fb", foreground:"#4a3787"},
   ]);
   const listOptions = Object.freeze([
-    {value:"none", label:"No word list"}, {value:"90", label:"90% core list"},
-    {value:"95", label:"95% core list"}, {value:"98", label:"98% core list"},
+    {value:"none", label:"Choose a list"}, {value:"90", label:"90% list"},
+    {value:"95", label:"95% list"}, {value:"98", label:"98% list"},
     {value:"outside", label:"Outside the selected list"}, {value:"awl", label:"Academic Word List (AWL)"},
     {value:"msvl", label:"Middle School Vocabulary List (MSVL)"},
   ]);
@@ -31,11 +31,24 @@
   const classYearLabel = year => `First seen in ${year} or later`;
   const classYearAction = (year, active) => active ? "Clear class-year highlights"
     : year ? `Highlight words first seen in ${year} or later` : "Highlight by class year";
-  const cpbLabel = "100 sight words (CPB100)";
+  const cpbLabel = "100 Children’s Picture Book sight words (CPB100)";
   const listForCoverage = (list, selected) => ["90","95","98"].includes(list) ? list : selected;
-  const listLabel = (list, target) => list === "outside" ? "Outside the "+target+"% core list"
+  const listLabel = (list, target) => list === "outside" ? "Outside the "+target+"% list"
     : listOptions.find(option => option.value === list)?.label;
-  const markLabel = (settings, target) => settings.classYear ? classYearLabel(settings.classYear) : listLabel(settings.list,target);
+  const markLabel = (settings, target) => settings.usGrade !== undefined ? `US grade reference: includes ${Number(settings.usGrade) === 0 ? "Kindergarten" : "Grade " + settings.usGrade}`
+    : settings.classYear ? `First seen in HK textbooks: ${settings.classYear} ${settings.yearMatch === "only" ? "only" : "or later"}` : listLabel(settings.list,target);
+  function includesUsGrade(record, selected) {
+    if (record == null || selected === "" || selected == null) return false;
+    const grade = Number(selected);
+    if (!Number.isInteger(grade) || grade < 0 || grade > 12) return false;
+    const label = String(record).trim().replace(/[–—]/g,"-");
+    if (/^Kindergarten$/i.test(label)) return grade === 0;
+    if (/^Kindergarten\s*-\s*Grade 1$/i.test(label)) return grade <= 1;
+    const match = /^Grades?\s+(\d{1,2})(?:\s*-\s*(\d{1,2}))?$/i.exec(label);
+    if (!match) return false;
+    const start = Number(match[1]), end = Number(match[2] || match[1]);
+    return start >= 1 && end <= 12 && start <= end && grade >= start && grade <= end;
+  }
   function firstSeenInOrAfter(record, year) {
     if (!record || !year) return false;
     const first = classYears.findIndex(option => option.value === record);
@@ -47,7 +60,8 @@
     const rank = settings.rank === "off" || !Number.isInteger(facts.rank) ? null
       : rankBands.find(band => (settings.rank === "all" || settings.rank === band.value)
         && facts.rank >= band.start && facts.rank <= band.end) || null;
-    const list = settings.classYear ? firstSeenInOrAfter(facts.firstSeen, settings.classYear)
+    const list = settings.usGrade !== undefined ? includesUsGrade(facts.usGrade, settings.usGrade)
+      : settings.classYear ? (settings.yearMatch === "only" ? classYears.some(x=>x.value && x.value === settings.classYear) && facts.firstSeen === settings.classYear : firstSeenInOrAfter(facts.firstSeen, settings.classYear))
       : settings.list === "none" ? false : settings.list === "awl" ? facts.awl === 1 || facts.awl === true
       : settings.list === "msvl" ? subjectRecorded(facts.msvl)
         : settings.list === "outside" ? !facts.inList : Boolean(facts.inList);
@@ -60,7 +74,19 @@
       outsideLabel: "Highlight "+outside+" "+(outside === 1 ? "word" : "words")+" outside the list",
     };
   }
-  const policy = Object.freeze({defaults, plain, rankBands, listOptions, rankOptions, classYears, classYearAction, cpbLabel, listForCoverage, listLabel, markLabel, marks, comparison});
+  // Website layers share the established matching rules, but allow list and year marks together.
+  const layerDefaults = Object.freeze({rank:"all",list:"cpb",yearSource:"none",hkYear:"",yearMatch:"only",usGrade:""});
+  const layerPlain = Object.freeze({...layerDefaults,rank:"off",list:"none"});
+  const layerListOptions = Object.freeze([{value:"none",label:"No word-list marks"},{value:"cpb",label:"CPB100 sight words"},...listOptions.filter(x=>x.value!=="none")]);
+  const layerYearSettings = s => s.yearSource === "hk" ? {classYear:s.hkYear,yearMatch:s.yearMatch} : s.yearSource === "us" ? {usGrade:s.usGrade} : {};
+  const layerYearLabel = s => s.yearSource === "none" ? "No year marks" : markLabel({...layerYearSettings(s),list:"none"});
+  const layerListLabel = s => s.list === "cpb" ? cpbLabel : s.list === "none" ? "No word-list marks" : listLabel(s.list,s.outsideTarget);
+  function layerMarks(settings,facts) {
+    const listMarks = marks({rank:settings.rank,list:settings.list === "cpb" ? "none" : settings.list,cpb:false},facts);
+    const year = settings.yearSource !== "none" && marks({rank:"off",list:"none",cpb:false,...layerYearSettings(settings)},facts).list;
+    return {rank:listMarks.rank,list:settings.list === "cpb" ? Boolean(facts.cpb) : listMarks.list,year};
+  }
+  const policy = Object.freeze({layerDefaults, layerPlain, layerListOptions, layerMarks, layerYearLabel, layerListLabel, defaults, plain, rankBands, listOptions, rankOptions, classYears, classYearAction, cpbLabel, listForCoverage, listLabel, markLabel, marks, comparison, includesUsGrade});
   if (typeof module !== "undefined" && module.exports) module.exports = policy;
   else root.HKELE_READER_POLICY = policy;
 })(globalThis);

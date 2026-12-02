@@ -76,7 +76,7 @@ function workflow(api, reader) {
   const state = {scope:'full', view:'browse', familySearch:null};
   let clears = 0, renders = 0;
   const context = vm.createContext({state, Map, encodeURIComponent,
-    familyFrequency:reader, searchGate:results.createRequestGate(), detailRequest:0,
+    familyResults:results, familyFrequency:reader, searchGate:results.createRequestGate(), detailRequest:0,
     $:selector => selector === '#browse-search' ? input : {focus(){}},
     json:path => api.request(path),
     renderFamilySearch:() => renders++, syncBrowseControls:() => {},
@@ -108,10 +108,10 @@ test('equal-best homonym owners are separate groups, without changing their acce
   const shard = JSON.parse(gunzipSync(readFileSync(join(root, `data/releases/${CURRENT_RELEASE_VERSION}/search/d.json.gz`))));
   const query = Object.keys(shard).find(key => shard[key][1]?.length > 1);
   assert.ok(query);
-  const expected = (await source.api.request('/search?q='+query)).owners.filter(owner => !owner.blocked);
+  const expected = results.searchCandidates(await source.api.request('/search?q='+query));
   const flow = workflow(source.api, source.reader); flow.input.value=query; await flow.search();
   assert.equal(flow.state.familySearch.groups.length, expected.length);
-  assert.deepEqual(Array.from(flow.state.familySearch.groups, group => group.family.baseword_key), Array.from(expected, owner => owner.baseword_key));
+  assert.deepEqual(new Set(Array.from(flow.state.familySearch.groups, group => group.family.baseword_key)), new Set(Array.from(expected, owner => owner.baseword_key)));
 });
 test('an older request cannot replace a newer search or a navigation away from Browse', async () => {
   let resolveOld;
@@ -169,25 +169,21 @@ test('rendered results pin the query, keep form grades separate, and route View/
     groups:[{...detail, frequencies:await source.reader.load('stress')}],frequencyError:false}};
   const esc = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
   const context = vm.createContext({state, familyResults:results, $:get, $$:()=>[], esc, HKELE_STATIC_API:source.api,
-    tokens:(value,kind)=>globalThis.HKELE_EVIDENCE_TOKENS.chips(value,kind),subjectTokens:()=> '—',
     HKELE_EVIDENCE_TOKENS:globalThis.HKELE_EVIDENCE_TOKENS,
-    blank:value=>value===null||value===undefined||String(value).trim()==='',normalized:value=>String(value||'').trim().toLowerCase(),
-    integer:value => value === null || value === undefined ? '—' : String(value),
-    shown:value => value === null || value === undefined ? '—' : esc(value),
-    evidenceBadge:(_label, value) => value ? `<span>${esc(value)}</span>` : '',
-    hasAwl:form => Boolean(form?.awl), msvlDisplay:() => '', familyListBadges:()=> '90% 95% 98%',
-    rankBand:(rank, band)=>`${rank} · ${band}`, yes:value=>value?'Yes':'—',refreshSearchAddButtons:()=>{},
+    normalized:value=>String(value||'').trim().toLowerCase(),
+    integer:value => value == null ? '—' : String(value),
+    familyListBadges:()=> '90% 95% 98%', rankBand:(rank, band)=>`${rank} · ${band}`, refreshSearchAddButtons:()=>{},
     openFamily:(...args)=>opened.push(args),addToList:(...args)=>added.push(args)});
   vm.runInContext(readFileSync(new URL('../compound_ui.js',import.meta.url),'utf8'),context);
   context.compoundUi=context.HKELE_COMPOUND_UI.create({state,esc,openFamily:context.openFamily,onChanged(){}});
-  vm.runInContext(app.slice(app.indexOf('  function msvlSubjects('),app.indexOf('  function hasAwl(')),context);
+  vm.runInContext(app.slice(app.indexOf('  const {badge, chips, recordBadges, msvlSubjects}'),app.indexOf('  const teacherBandLabel')),context);
   vm.runInContext(app.slice(app.indexOf('  function renderFamilySearch()'), app.indexOf('  async function searchWordFamily(')), context);
   context.renderFamilySearch();
   const host = get('#family-search-results'), rows = [...host.innerHTML.matchAll(/<tr(?: class="search-hit")?>[\s\S]*?<\/tr>/g)].map(m=>m[0]).filter(row=>row.includes('data-search-view'));
   assert.match(rows[0], /class="search-hit"/); assert.match(rows[0], /Your search/);
   assert.match(rows[0], /data-form="destress"/); assert.match(rows[0], /Grades 10–11/);
   const beRow = rows.find(row=>row.includes('data-form="stress"'));
-  assert.match(beRow, /Grades 6–7/); assert.doesNotMatch(beRow, /Grades 10–11/);
+  assert.match(beRow, /class="evidence-badge tone-external"><strong>Grades 6–7/); assert.doesNotMatch(beRow, /Grades 10–11/);
   assert.equal(rows.length, detail.forms.length);
   host.querySelectorAll('[data-search-view]')[0].click();
   host.querySelectorAll('[data-search-add]')[0].click();

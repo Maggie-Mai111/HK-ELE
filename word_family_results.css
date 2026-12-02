@@ -60,3 +60,7 @@
   position:absolute; inline-size:1px; block-size:1px; overflow:hidden;
   clip-path:inset(50%); white-space:nowrap;
 }
+
+.other-family-use { margin-block:14px; border:1px solid #cbdad2; border-radius:12px; overflow:hidden; }
+.other-family-use > summary { padding:12px 16px; color:#365647; cursor:pointer; font-weight:650; }
+.other-family-use .family-search-group { margin:0; border:0; }

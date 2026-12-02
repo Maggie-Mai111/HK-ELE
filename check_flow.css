@@ -26,14 +26,16 @@
 #view-check #checked-reader > .hint { margin:0; }
 #view-check #passage-words { margin:14px 0 0; }
 #view-check #reader-legend { margin:12px 0 0; }
-#view-check #passage-coverage[open] > :not(summary) { margin-top:12px; }
-#view-check #passage-coverage > summary { cursor:pointer; font-weight:700; font-size:var(--work-copy); }
-#view-check #passage-coverage .coverage-choices { border:0; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
-#view-check .coverage-choices label { position:relative; min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
-#view-check .coverage-choices label:has(input:checked) { background:#e1f0e7; border-color:var(--green); }
+#view-check #passage-coverage { justify-items:start; gap:8px; }
+#view-check #passage-coverage > h2 { margin:0; font-size:var(--work-copy); }
+#view-check #passage-coverage .coverage-result-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; min-width:0; }
+#view-check #coverage-list { min-width:0; max-width:100%; margin:0; }
 #view-check #passage-coverage-value { font-weight:700; }
-#view-check #coverage-outside { max-width:100%; white-space:normal; }
-#view-check .comparison-help > summary { color:var(--green); cursor:pointer; }
+#view-check #coverage-outside { max-width:100%; white-space:normal; text-align:left; }
+#view-check #passage-coverage .comparison-help { margin:0; }
+#view-check #passage-coverage .comparison-help > summary { padding:2px 0; color:var(--green); cursor:pointer; }
+#view-check .comparison-help .list-explanation { max-width:70ch; padding:4px 0 0; }
+#view-check .comparison-help .list-explanation p { margin:0 0 6px; }
 #view-check .check-visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
 html:not([data-onboarding-example]) #view-check #text-input { height:auto; min-height:176px; }
 #view-check #text-input { box-sizing:border-box; overflow-y:hidden; resize:none; }

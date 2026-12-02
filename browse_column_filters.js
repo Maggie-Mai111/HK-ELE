@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
   const stages = ["P1","P2","P3","P4","P5","P6","S1","S2","S3","S4","S5","S6"];
-  const scopes = [["full","All entries"],["core","90% core list"],["core95","95% core list"],["core98","98% core list"]];
+  const scopes = [["full","All entries"],["core","90% list"],["core95","95% list"],["core98","98% list"]];
   const hkBands = [["HK Top 1k","HK Top 1,000"],["HK Top 2k","HK Top 2,000"],["HK Top 3k","HK Top 3,000"],
     ["HK Top 5k","HK Top 5,000"],["HK Top 10k","HK Top 10,000"],["HK 10k+","HK 10,001 and above"]];
   const missing = "@none";

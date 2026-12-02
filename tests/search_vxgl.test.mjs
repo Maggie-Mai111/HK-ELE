@@ -9,17 +9,19 @@ import test from 'node:test';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 test('selected-word annotations agree with actual form records instead of inheriting family summaries',async()=>{
  const app=readFileSync(join(root,'app.js'),'utf8'),context=vm.createContext({HKELE_STATIC_API:webApi().api});
- vm.runInContext(app.slice(app.indexOf('  function hasAwl('),app.indexOf('  function rankBand(')),context);
+ vm.runInContext(readFileSync(join(root,'evidence_tokens.js'),'utf8'),context);
+ vm.runInContext(app.slice(app.indexOf('  const {badge, chips,'),app.indexOf('  const teacherBandLabel')),context);
  const detail=await webApi().api.request('/families/stress');
  const stressed=detail.forms.find(x=>x.form==='stressed'),stressors=detail.forms.find(x=>x.form==='stressors');
  assert.notEqual(stressed.msvl,detail.family.msvl);
- assert.equal(context.wordFormEvidence(stressed).msvl,stressed.msvl);
- assert.equal(context.wordFormEvidence(stressors).awl,false);
- assert.equal(context.wordFormEvidence(stressors).suffix,'or');
- assert.equal(context.wordFormEvidence(null).msvl,null);
- assert.equal(context.wordFormEvidence({...stressors,phase1c_evidence_withheld_fields:'suffix'}).suffix,null);
- assert.equal(context.wordFormEvidence({...stressed,root_meaning_alignment_status:'AMBIGUOUS'}).meaning,null);
- assert.match(app,/evidenceItem\("Middle School Vocabulary List \(MSVL\)", msvlDisplay\(selectedEvidence.msvl/);
+ const stressedBadges=context.wordFormBadges(stressed);
+ assert.match(stressedBadges.msvl, /token-health/);
+ assert.doesNotMatch(stressedBadges.msvl, /token-science/);
+ assert.equal(context.wordFormBadges(stressors).awl,'—');
+ assert.match(context.wordFormBadges(stressors).suffix, /<strong>or<[/]strong>/);
+ assert.equal(context.wordFormBadges(null).msvl,'—');
+ assert.equal(context.wordFormBadges({...stressors,phase1c_evidence_withheld_fields:'suffix'}).suffix,'—');
+ assert.equal(context.wordFormBadges({...stressed,root_meaning_alignment_status:'AMBIGUOUS'}).meaning,'—');
 });
 function webApi({lineEndings, corruptIntegrity = false, corruptShard = false} = {}) {
   let failPath = '';
@@ -52,8 +54,7 @@ test('word-form subject filters use the exact form, including negative and absen
   vm.runInContext(readFileSync(join(root,'evidence_tokens.js'),'utf8'),ctx);
   vm.runInContext('const MSVL_ORDER = HKELE_EVIDENCE_TOKENS.subjectLabels;',ctx);
   for (const [start,end] of [
-    ['  function msvlSubjects(', '  function tokens('],
-    ['  function hasAwl(', '  function wordFormEvidence('],
+    ['  const {badge, chips,', '  const teacherBandLabel'],
     ['  function academicTags(', '  let detailRequest'],
   ]) vm.runInContext(source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start))),ctx);
   const {family,forms}=await webApi().api.request('/families/stress');

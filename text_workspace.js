@@ -34,11 +34,16 @@
     return {before, word:excerpt.word, after:end ? excerpt.after.slice(0,end.index + (end[0] === "\n" ? 0 : 1)) : excerpt.after};
   }
   function comparisonDisplay(counts) {
-    return {...root.HKELE_READER_POLICY.comparison(counts.included, counts.total), outsideHidden:counts.outside === 0};
+    const {included, total, outside, percent} = counts;
+    return {
+      value: total ? `${included} of ${total} ${total === 1 ? "word" : "words"} on this list (${Number(percent.toFixed(1))}%)` : "No words to count.",
+      outsideLabel: `Highlight ${outside} ${outside === 1 ? "word" : "words"} outside this list`,
+      outsideHidden: outside === 0,
+    };
   }
   function create({state, $, esc, openFamily, addToList, contractionDescription, compoundUi, loadFamily, inlineWordRecords}) {
     const policy = root.HKELE_READER_POLICY;
-    let highlights = policy.defaults;
+    let highlights = policy.layerDefaults;
     const editor = $("#text-input");
     const composer = $("#check-compose");
     function resizeEditor() {
@@ -85,7 +90,7 @@
     }
     function syncComparisonTarget() {
       renderComparison();
-      if (highlights.list === "outside") renderReader();
+      updateDraft();
     }
     function openOccurrences(surface) {
       const occurrences = wordOccurrences(state.textAudit, surface);
@@ -96,39 +101,59 @@
       }));
       if (!dialog.open) dialog.showModal();
     }
+    function draftSettings() {
+      const yearSource = $("#reader-year-source").value;
+      const list = $("#reader-list-highlight").value;
+      return {rank:$("#reader-hk").value,list,yearSource,
+        hkYear:yearSource === "hk" ? $("#reader-class-year").value : "",
+        yearMatch:yearSource === "hk" ? $("input[name=year-match]:checked").value : "only",
+        usGrade:yearSource === "us" ? $("#reader-us-grade").value : "",
+        ...(list === "outside" ? {outsideTarget:state.coverageTarget} : {})};
+    }
+    function updateDraft() {
+      const next = draftSettings();
+      document.querySelectorAll("[data-year-fields]").forEach(field => field.hidden = field.dataset.yearFields !== next.yearSource);
+      const year = $("#reader-class-year").value;
+      $("#year-only-label").textContent = year ? year + " only" : "Selected year only";
+      $("#year-later-label").textContent = year ? year + " or later" : "Selected year or later";
+      const valid = next.yearSource === "none" || (next.yearSource === "hk" ? Boolean(next.hkYear) : next.usGrade !== "");
+      $("#reader-apply").disabled = !valid;
+      $("#mark-pending").hidden = valid && JSON.stringify(next) === JSON.stringify(highlights);
+      $("#mark-pending").textContent = !valid ? "Choose a " + (next.yearSource === "hk" ? "year" : "grade") + ", or select No year marks."
+        : JSON.stringify(next) !== JSON.stringify(highlights) ? "Apply changes to update the highlights." : "";
+    }
     function setHighlights(next, refresh = true) {
-      highlights = next;
-      $("#reader-list-highlight").value = next.list;
+      highlights = {...next};
       $("#reader-hk").value = next.rank;
-      $("#reader-common").checked = next.cpb;
+      $("#reader-list-highlight").value = next.list;
+      $("#reader-class-year").value = next.hkYear;
+      $("#reader-us-grade").value = next.usGrade;
+      $("#reader-year-source").value = next.yearSource;
+      $("input[name=year-match][value=" + next.yearMatch + "]").checked = true;
+      updateDraft();
       if (refresh) renderReader();
     }
     function showOutsideList() {
-      setHighlights({...highlights,list:"outside",classYear:undefined});
-      reveal("#checked-reader");
+      setHighlights({...highlights,list:"outside",outsideTarget:state.coverageTarget});
+      reveal("#reader-mark-status");
     }
     function renderReader() {
-      const target = policy.listForCoverage(highlights.list, state.coverageTarget);
-      const classAction = $("#reader-class-highlight");
-      classAction.disabled = !$("#reader-class-year").value;
-      classAction.textContent = policy.classYearAction($("#reader-class-year").value, Boolean(highlights.classYear));
+      const target = highlights.list === "outside" ? highlights.outsideTarget : policy.listForCoverage(highlights.list, state.coverageTarget);
       const coverage = root.HKELE_COVERAGE_LISTS;
-      let highlighted = 0;
+      const counts={rank:0,list:0,year:0};
       $("#passage-words").innerHTML = segments(state.checkedText || "", state.textAudit).map(part => {
         if (!part.item) return esc(part.text);
         const item = part.item;
         const owner = item.status === "RESOLVED" && item.owners.length === 1 && !item.owners[0].blocked && !item.owners[0].display_blocked ? item.owners[0] : null;
         const form = owner?.matched_form_evidence;
-        const marks = policy.marks(highlights, {
+        const marks = policy.layerMarks(highlights, {
           rank:owner?.current_hk_frequency_rank, cpb:state.cpbTokens.has(wordKey(item.surface)),
-          inList:coverage.occurrenceInList(item,target), awl:form?.awl, msvl:form?.msvl, firstSeen:form?.first_seen_hk_textbooks
+          inList:coverage.occurrenceInList(item,target), awl:form?.awl, msvl:form?.msvl, firstSeen:form?.first_seen_hk_textbooks, usGrade:form?.external_level_reference
         });
-        if (marks.list) highlighted++;
+        for(const key of Object.keys(counts)) if(marks[key]) counts[key]++;
         const rankStyle = marks.rank ? ` style="background-color:${marks.rank.background};color:${marks.rank.foreground}"` : "";
-        const box = highlights.classYear && marks.list;
-        const markStyle = marks.list ? (box ? " class-year-mark" : " list-highlight") : "";
-        const classDescription = box ? ` aria-description="${esc(policy.markLabel(highlights,target))}"` : "";
-        return `<button type="button" class="passage-word${marks.rank ? " reader-rank-mark" : ""}${markStyle}${marks.cpb ? " is-common" : ""}"${rankStyle}${classDescription} data-reader-word="${esc(item.occurrence_id)}" aria-label="${esc(item.surface)}">${esc(part.text)}</button>`;
+        const descriptions=[marks.rank && `HK ranks ${marks.rank.label}`,marks.list && policy.layerListLabel(highlights),marks.year && policy.layerYearLabel(highlights)].filter(Boolean).join("; ");
+        return `<button type="button" class="passage-word${marks.rank ? " reader-rank-mark" : ""}${marks.year ? " class-year-mark" : ""}${marks.list ? " is-common" : ""}"${rankStyle}${descriptions ? ` aria-description="${esc(descriptions)}"` : ""} data-reader-word="${esc(item.occurrence_id)}" aria-label="${esc(item.surface)}">${esc(part.text)}</button>`;
       }).join("");
       $("#passage-words").querySelectorAll("[data-reader-word]").forEach(button => button.addEventListener("click", () => {
         const item = state.textAudit.find(row => row.occurrence_id === button.dataset.readerWord);
@@ -136,12 +161,16 @@
       }));
       wordPanel.highlight();
       const bands = policy.rankBands.filter(band => highlights.rank === "all" || highlights.rank === band.value);
-      const markLabel = policy.markLabel(highlights, target);
-      const list = markLabel && (highlights.classYear || highlights.list !== "none")
-        ? `<span class="${highlights.classYear ? "class-year-mark" : "list-highlight"}">${esc(markLabel)} · ${highlighted} ${highlights.classYear ? "boxed" : "marked"}</span>` : "";
+      const countText = (count,active) => active ? ` · ${count} ${count===1 ? "word" : "words"}${count===0 ? " (no matches)" : ""}` : "";
+      const label=highlights.list==="cpb" ? "CPB100" : policy.layerListLabel(highlights);
+      const rankLabel=policy.rankOptions.find(x=>x.value===highlights.rank)?.label;
+      $("#reader-mark-summary").innerHTML = `<span class="applied-layer" data-applied-layer="rank"><b>Colours:</b> ${esc(rankLabel)}${countText(counts.rank,highlights.rank!=="off")}</span>`
+        + `<span class="applied-layer" data-applied-layer="list"><b>Underlines:</b> ${esc(label)}${countText(counts.list,highlights.list!=="none")}</span>`
+        + `<span class="applied-layer" data-applied-layer="year"><b>Boxes:</b> ${esc(policy.layerYearLabel(highlights))}${countText(counts.year,highlights.yearSource!=="none")}</span>`;
       $("#reader-legend").innerHTML = (bands.length ? "<span>HK family ranks</span>" : "")
         + bands.map(band => `<span style="background-color:${band.background};color:${band.foreground}">${band.label}</span>`).join("")
-        + list + (highlights.cpb ? '<span class="is-common">CPB100 · dotted underline</span>' : "");
+        + (highlights.list!=="none" ? `<span class="is-common">${esc(label)} · dotted underline</span>` : "")
+        + (highlights.yearSource!=="none" ? `<span class="class-year-mark">${esc(policy.layerYearLabel(highlights))} · boxed</span>` : "");
     }
     function hideResults() {
       $("#checked-workspace").hidden = true; $("#check-compose").hidden = false;
@@ -152,10 +181,9 @@
     function render({reset = false} = {}) {
       if (reset) {
         resetLessonContext();
-        $("#reader-highlight-controls").open = false;
-        $("#passage-coverage").open = false;
+        $("#passage-coverage .comparison-help").open = false;
         $("#reader-class-year").value = "";
-        setHighlights(policy.defaults, false);
+        setHighlights(policy.layerDefaults, false);
       }
       $("#check-compose").hidden=true; $("#checked-workspace").hidden=false;
       $("#check-message").textContent="";
@@ -181,24 +209,15 @@
         }
       }).observe(composer);
       $("#reader-hk").replaceChildren(...policy.rankOptions.map(({value,label}) => new Option(label,value)));
-      $("#reader-list-highlight").replaceChildren(...policy.listOptions.map(({value,label}) => new Option(label,value)));
-      $("#reader-hk").value = highlights.rank;
-      $("#reader-list-highlight").value = highlights.list;
-      $("#reader-hk").addEventListener("change", event=>setHighlights({...highlights,rank:event.target.value}));
-      $("#reader-list-highlight").addEventListener("change", event=>setHighlights({...highlights,list:event.target.value,classYear:undefined}));
-      const classYearSelect = $("#reader-class-year");
-      classYearSelect.replaceChildren(...policy.classYears.map(({value,label}) => new Option(label,value)));
-      classYearSelect.addEventListener("change", event => {
-        if (highlights.classYear) setHighlights({...highlights,classYear:event.target.value || undefined});
-        else renderReader();
-      });
-      $("#reader-class-highlight").addEventListener("click", () => {
-        const year = classYearSelect.value;
-        if (year) setHighlights({...highlights,list:"none",classYear:highlights.classYear ? undefined : year});
-      });
-      $("#reader-common").addEventListener("change", event=>setHighlights({...highlights,cpb:event.target.checked}));
-      $("#reader-plain").addEventListener("click",()=>setHighlights(policy.plain));
-      $("#reader-defaults").addEventListener("click",()=>setHighlights(policy.defaults));
+      $("#reader-list-highlight").replaceChildren(...policy.layerListOptions.map(({value,label}) => new Option(label,value)));
+      $("#reader-class-year").replaceChildren(...policy.classYears.map(({value,label}) => new Option(label,value)));
+      $("#reader-us-grade").replaceChildren(new Option("Choose a grade",""), new Option("Kindergarten","0"), ...Array.from({length:12},(_,i)=>new Option("Grade "+(i+1),String(i+1))));
+      for (const selector of ["#reader-hk","#reader-list-highlight","#reader-class-year","#reader-us-grade","#reader-year-source"]) $(selector).addEventListener("change",updateDraft);
+      document.querySelectorAll("input[name=year-match]").forEach(input=>input.addEventListener("change",updateDraft));
+      $("#reader-apply").addEventListener("click",()=>{if (!$("#reader-apply").disabled) setHighlights(draftSettings());});
+      $("#reader-plain").addEventListener("click",()=>setHighlights(policy.layerPlain));
+      $("#reader-defaults").addEventListener("click",()=>setHighlights(policy.layerDefaults));
+      setHighlights(policy.layerDefaults,false);
     }
     function resetLessonContext() {
       wordPanel.clear();

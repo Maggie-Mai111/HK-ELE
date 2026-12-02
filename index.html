@@ -5,39 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>HK-ELE Teacher Database</title>
-  <link rel="stylesheet" href="styles.css?v=123">
-  <link rel="stylesheet" href="teacher_help.css?v=20261113-web69">
+  <link rel="stylesheet" href="styles.css?v=137">
+  <link rel="stylesheet" href="teacher_help.css?v=130">
   <link rel="stylesheet" href="feedback.css?v=20261012">
   <link rel="stylesheet" href="home.css?v=20261108-simple62-final">
   <link rel="stylesheet" href="privacy.css?v=20261012-v2">
   <link rel="stylesheet" href="teacher_view.css?v=20261122-navigation">
   <link rel="stylesheet" href="text_workspace.css?v=20261108-simple62">
   <link rel="stylesheet" href="workspace_readability.css?v=20261020-v20">
-  <link rel="stylesheet" href="word_family_results.css?v=119">
+  <link rel="stylesheet" href="word_family_results.css?v=141">
   <link rel="stylesheet" href="evidence_tokens.css?v=121">
-  <link rel="stylesheet" href="word_detail.css?v=119">
+  <link rel="stylesheet" href="word_detail.css?v=132">
   <link rel="stylesheet" href="word_origins.css?v=20261029-v1">
   <link rel="stylesheet" href="lesson_list.css?v=20261030-v41">
   <style>html[data-consent-pending] .site-header,html[data-consent-pending] main,html[data-consent-pending] .lesson-context{visibility:hidden}</style>
 <link rel="stylesheet" href="compound.css?v=20261022-c1">
 <link rel="stylesheet" href="large_type.css?v=119">
 <link rel="stylesheet" href="first_use.css?v=113">
-<link rel="stylesheet" href="list_downloads.css?v=20261124-header2"><link rel="stylesheet" href="onboarding.css?v=117"><link rel="stylesheet" href="streamlined.css?v=113"><link rel="stylesheet" href="home_balance.css?v=20261125-web103"><link rel="stylesheet" href="check_flow.css?v=119"><link rel="stylesheet" href="desktop_text_workspace.css?v=121">
-<link rel="stylesheet" href="word_results.css?v=120">
-<link rel="stylesheet" href="browse_compact.css?v=119">
+<link rel="stylesheet" href="list_downloads.css?v=20261124-header2"><link rel="stylesheet" href="onboarding.css?v=133"><link rel="stylesheet" href="streamlined.css?v=137"><link rel="stylesheet" href="home_balance.css?v=133"><link rel="stylesheet" href="check_flow.css?v=128"><link rel="stylesheet" href="desktop_text_workspace.css?v=121">
+<link rel="stylesheet" href="word_results.css?v=153">
+<link rel="stylesheet" href="browse_compact.css?v=140">
 <link rel="stylesheet" href="browse_column_filters.css?v=122">
+<link rel="stylesheet" href="teacher_visual_guide.css?v=155">
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="#home" aria-label="HK-ELE Home"><span class="brand-mark">HK</span><span><strong>HK-ELE</strong><small>Teacher Database</small></span></a>
     <nav aria-label="Main navigation">
-      <button class="nav-button" data-view="home">Home</button>
-      <button class="nav-button active" aria-current="page" data-view="browse">Find words</button>
+      <button class="nav-button active" aria-current="page" data-view="home">Home</button>
+      <button class="nav-button" data-view="browse">Find words</button>
       <button class="nav-button" data-view="check">Check a Text</button>
       <button class="nav-button" data-view="list" hidden>Selected words <span id="list-count" class="count">0</span></button>
     </nav>
     <button id="saved-lists-entry" type="button" hidden>Saved words</button>
-    <button class="teacher-help-link" type="button" data-teacher-help="guide">Quick guide</button>
+    <button class="teacher-help-link guide-entry" type="button" data-teacher-help="context" aria-haspopup="dialog">Quick guide</button>
   </header>
   <aside class="lesson-context" aria-label="Save status">
 
@@ -45,7 +46,7 @@
   </aside>
 
   <main>
-    <section id="view-home" class="view home-page" aria-labelledby="home-title">
+    <section id="view-home" class="view home-page active" aria-labelledby="home-title">
       <div class="home-hero">
         <div class="home-copy">
           <p class="eyebrow">For Hong Kong teachers</p>
@@ -61,18 +62,14 @@
         <button class="home-task" data-home-view="list" hidden><svg class="home-task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><strong>Keep selected words</strong><span>Collect words, then copy them into your lesson materials.</span><span class="home-task-arrow" aria-hidden="true">→</span></button>
       </div>
     </section>
-    <section id="view-browse" class="view active" aria-labelledby="browse-title">
-      <div class="hero browse-heading"><div><h1 id="browse-title">Find words</h1></div><button id="open-word-downloads" type="button">Excel downloads</button></div>
+    <section id="view-browse" class="view" aria-labelledby="browse-title">
+      <div class="hero browse-heading"><h1 id="browse-title">Find words</h1><button id="open-word-downloads" type="button" aria-haspopup="dialog">Excel downloads</button></div>
       <form id="browse-search-form" class="search-toolbar" role="search">
         <label class="search-box"><span>Search for a word</span><input id="browse-search" type="search" placeholder="For example: happiness" autocomplete="off"></label>
         <button class="primary" type="submit">Search</button>
         <button id="browse-ai-shortcut" type="button" aria-expanded="false" aria-controls="ai-filter-body">Find words with AI</button>
         <label class="browse-sort-control">Sort<select id="sort-select"><option value="overall">Overall family rank</option><option value="hk">HK family rank</option><option value="az">A–Z</option></select></label>
       </form>
-      <div id="first-visit-invitation" class="first-visit-invitation" hidden>
-        <button type="button" data-start-onboarding="lookup">Try a word lookup</button>
-        <button type="button" data-guide-dismiss>Not now</button>
-      </div>
 
       <section id="ai-filter-panel" class="ai-filter-panel" aria-labelledby="ai-filter-title" hidden>
         <button id="ai-filter-toggle" class="ai-filter-toggle" type="button" aria-expanded="false" aria-controls="ai-filter-body">
@@ -82,10 +79,9 @@
       <div id="ai-filter-body" class="ai-filter-body" hidden>
           <p id="ai-network-note" class="hint" role="status" hidden>AI search needs an internet connection. Reconnect and try again.</p>
           <label for="ai-filter-query"><strong>What words are you looking for?</strong></label>
-          <textarea id="ai-filter-query" aria-describedby="ai-query-note" maxlength="300" rows="3" placeholder="Example: Find words related to music."></textarea>
+          <textarea id="ai-filter-query" aria-describedby="ai-query-note" maxlength="300" rows="3" placeholder="Example: Find words with the root act."></textarea>
           <p id="ai-query-note" class="hint">Your request goes to the AI service. Leave out classroom text and student names.</p>
           <div class="ai-examples" aria-label="Example searches">
-            <button type="button" data-ai-example="Find words related to music.">Music words</button>
             <button type="button" data-ai-example="Find words with the root act. Limit 20.">Root: act</button>
             <button type="button" data-ai-example="Find 10 words first observed by P2 or earlier, sorted by overall rank">In textbooks by P2</button>
             <button type="button" data-ai-example="Find 10 words in HK Top 1k, sorted by HK rank">Top 1,000 in HK</button>
@@ -108,40 +104,50 @@
       </section>
       <section id="family-search-results" aria-labelledby="family-search-title" hidden></section>
       <div id="browse-search-options" tabindex="-1">
-      <details id="browse-word-options" class="workspace-disclosure word-options"><summary>Word options <span data-current-word-view hidden>Browsing familiar forms</span></summary>
-        <div class="word-view-controls">
-          <button type="button" id="change-word-view" data-word-view="familiar">Browse familiar forms</button>
-          <p>These forms are rated as familiar in general English. Your class may know different words.</p>
-          <details id="word-downloads" class="word-downloads">
-            <summary>Excel downloads</summary>
-            <div class="download-actions" role="group" aria-labelledby="word-download-label">
-              <p id="word-download-label">Download the database</p>
-              <div class="word-download-buttons">
-                <button id="download-full-database" type="button">All forms (.xlsx)</button>
-                <button id="download-familiar-database" type="button">Familiar forms (.xlsx)</button>
-                <button id="download-selected-list" type="button" hidden>All forms (.xlsx)</button>
-                <button id="download-familiar-list" type="button" hidden>Familiar forms (.xlsx)</button>
-              </div>
-              <p id="list-download-status" class="hint" role="status" hidden></p>
-              <p id="familiar-list-download-status" class="hint" role="status" hidden></p>
-            </div>
-          </details>
+      <details id="browse-list-selector" class="workspace-disclosure">
+        <summary><strong>Word list</strong><span id="browse-list-current">All entries</span></summary>
+        <div class="scope-cards" role="group" aria-label="Word lists">
+          <button type="button" class="scope active" data-scope="full" aria-pressed="true"><strong>All entries</strong><span>167,784 families</span><small>Browse the whole database.</small></button>
+          <button type="button" class="scope" data-scope="core" aria-pressed="false"><strong>90% list</strong><span>1,625 families</span><small>A compact teaching list.</small></button>
+          <button type="button" class="scope" data-scope="core95" aria-pressed="false"><strong>95% list</strong><span>2,767 families</span><small>A reference for guided reading.</small></button>
+          <button type="button" class="scope" data-scope="core98" aria-pressed="false"><strong>98% list</strong><span>5,552 families</span><small>A reference for independent reading.</small></button>
+        </div>
+        <div class="browse-word-forms">
+          <div><strong>Word forms</strong><p id="browse-word-forms-hint">Familiar forms are word forms estimated to be relatively well known in general English. Use what you know about your class to decide what to teach.</p></div>
+          <button type="button" id="change-word-view" aria-describedby="browse-word-forms-hint">Use familiar forms</button>
         </div>
       </details>
-      <p id="browse-list-label" class="word-selection-label">Word list</p>
-      <div class="scope-cards" role="group" aria-labelledby="browse-list-label">
-        <button class="scope active" data-scope="full"><strong>All entries</strong><span>167,784 families</span></button>
-        <button class="scope" data-scope="core"><strong>90% core list</strong><span>1,625 families</span></button><button class="scope" data-scope="core95"><strong>95% core list</strong><span>2,767 families</span></button><button class="scope" data-scope="core98"><strong>98% core list</strong><span>5,552 families</span></button>
       </div>
-      <details class="workspace-disclosure list-help"><summary>Which list should I use?</summary><div class="list-explanation"><ul><li><strong>90%:</strong> A smaller shortlist for choosing words to teach.</li><li><strong>95%:</strong> A minimum reading target, with some help.</li><li><strong>98%:</strong> A higher target for more independent reading.</li></ul><p>For example, knowing 95 of every 100 words leaves about 5 unfamiliar; knowing 98 leaves about 2.</p><p>These are guides, not guarantees. Being on a list does not mean your pupils know the word.</p><p>Our list names describe the Hong Kong texts studied: at least 90, 95 or 98 in every 100 words were on the corresponding list. Your text may differ.</p></div></details>
-      </div>
+      <dialog id="word-downloads" aria-labelledby="word-download-title">
+        <header class="word-dialog-heading">
+          <h2 id="word-download-title">Excel downloads</h2>
+          <form method="dialog"><button type="submit" autofocus>Close</button></form>
+        </header>
+        <div class="word-dialog-body">
+          <p id="word-download-label">Choose a version of the selected list to download.</p>
+          <div class="word-download-buttons" role="group" aria-labelledby="word-download-label">
+            <button id="download-full-database" type="button">All entries — All forms (.xlsx)</button>
+            <button id="download-familiar-database" type="button">All entries — Familiar forms (.xlsx)</button>
+            <button id="download-selected-list" type="button" hidden>All forms (.xlsx)</button>
+            <button id="download-familiar-list" type="button" hidden>Familiar forms (.xlsx)</button>
+          </div>
+          <p id="list-download-status" class="hint" role="status" hidden></p>
+          <p id="familiar-list-download-status" class="hint" role="status" hidden></p>
+        </div>
+      </dialog>
       <div id="search-feedback" class="search-feedback hidden" role="status"></div>
       <div id="ai-active-summary" class="ai-active-summary" role="status" aria-live="polite" hidden>
         <div><strong id="ai-active-title"></strong><p id="ai-active-conditions"></p><p id="ai-semantic-note" class="hint" hidden>AI suggests which words fit your request. HK-ELE provides the word information. Check meanings for your lesson.</p></div>
         <div class="ai-actions"><button id="ai-active-edit" type="button">Edit</button><button id="ai-active-clear" type="button">Clear / Undo</button></div>
       </div>
-      <div class="browse-table-toolbar"><div class="teacher-help-row"><button class="teacher-help-link" type="button" data-teacher-help="columns">About these columns</button></div>
-      <div class="browse-results-bar"><span id="browse-view-status" class="hint" role="status"></span><p id="browse-result-count" role="status"></p><details class="columns-menu"><summary>Choose columns</summary><div id="column-choices"></div></details></div>
+      <div class="browse-table-toolbar"><div class="teacher-help-row"><button class="teacher-help-link" type="button" data-teacher-help="columns" aria-haspopup="dialog">About these columns</button></div>
+      <div class="browse-results-bar">
+        <div class="browse-results-summary">
+          <div><span id="browse-view-status" role="status" hidden></span><p id="browse-result-count" role="status"></p></div>
+          <button id="use-all-forms" type="button" hidden>Use all forms</button>
+        </div>
+        <details class="columns-menu"><summary>Choose columns</summary><div id="column-choices"></div></details>
+      </div>
       </div>
       <div id="browse-filter-summary" hidden>
         <div id="browse-filter-list" aria-label="Active column filters"></div>
@@ -186,43 +192,47 @@
       <div id="checked-workspace" hidden>
         <div id="text-main-column">
         <section id="checked-reader" class="checked-reader" tabindex="-1" aria-labelledby="checked-reader-title">
-          <div class="reader-heading"><h2 id="checked-reader-title">Your text</h2></div>
-          <p class="hint">Click any word for its details.</p>
-          <details id="reader-highlight-controls"><summary>Highlight words</summary>
-            <p class="guide-highlight-note">Colours show HK rank bands. A dotted underline marks CPB100 sight words.</p>
-            <fieldset class="check-display-options"><legend class="check-visually-hidden">Highlights</legend>
-              <label>HK family ranks <select id="reader-hk" aria-label="HK family ranks"></select></label>
-              <label>Word list <select id="reader-list-highlight" aria-label="Word list to highlight"></select></label>
-              <label><input id="reader-common" type="checkbox" checked>100 sight words (CPB100)</label>
-              <div class="reader-highlight-actions"><button id="reader-plain" type="button">Plain text</button><button id="reader-defaults" type="button">Restore defaults</button></div>
-            </fieldset>
-          </details>
-          <section class="reader-class-review" aria-labelledby="reader-class-title">
-            <h3 id="reader-class-title">Review for my class</h3>
-            <div class="reader-class-controls">
-              <label>Class year <select id="reader-class-year"></select></label>
-              <button id="reader-class-highlight" type="button" disabled>Highlight by class year</button>
+          <div class="reader-heading"><h2 id="checked-reader-title">Your text</h2><p class="hint">Click a word for details.</p></div>
+          <section id="reader-highlight-controls" class="highlight-tool" aria-labelledby="highlight-title">
+            <header class="highlight-heading"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 15 9-10 5 5-10 9H5zM3 21h13M12 7l5 5"/></svg><h3 id="highlight-title">Highlight words</h3></header>
+            <div class="highlight-groups">
+              <section id="highlight-frequency" class="highlight-group" aria-labelledby="frequency-title">
+                <div class="highlight-group-heading"><label id="frequency-title" for="reader-hk">HK family ranks</label><span class="highlight-sample sample-colour">Colours</span></div>
+                <select id="reader-hk" aria-label="HK family ranks"></select>
+              </section>
+              <section id="highlight-lists" class="highlight-group" aria-labelledby="highlight-list-title">
+                <div class="highlight-group-heading"><label id="highlight-list-title" for="reader-list-highlight">Word list</label><span class="highlight-sample sample-list">Underlines</span></div>
+                <select id="reader-list-highlight" aria-label="Word list to highlight"></select>
+              </section>
+              <section id="highlight-years" class="highlight-group" aria-labelledby="year-title">
+                <div class="highlight-group-heading"><label id="year-title" for="reader-year-source">Year reference</label><span class="highlight-sample sample-year">Boxes</span></div>
+                <select id="reader-year-source" class="year-sources" aria-label="Year reference"><option value="none">No year marks</option><option value="hk">First seen in HK textbooks</option><option value="us">US grade reference</option></select>
+              </section>
             </div>
-            <p class="hint">Uses the first recorded year for each spelling in the Hong Kong textbooks we checked.</p>
+            <div data-year-fields="hk" class="year-fields" hidden><label for="reader-class-year">First seen in HK textbooks</label><select id="reader-class-year" aria-label="First seen in HK textbooks year"></select><fieldset id="reader-year-match"><legend class="check-visually-hidden">Match</legend><label><input type="radio" name="year-match" value="only" checked><span id="year-only-label">Selected year only</span></label><label><input type="radio" name="year-match" value="later"><span id="year-later-label">Selected year or later</span></label></fieldset></div>
+            <div data-year-fields="us" class="year-fields" hidden><label for="reader-us-grade">US grade reference</label><select id="reader-us-grade" aria-label="US grade reference grade"></select></div>
+            <div id="highlight-apply-area" class="mark-actions"><button id="reader-apply" class="primary" type="button">Highlight words</button><button id="reader-plain" type="button">Plain text</button><button id="reader-defaults" type="button">Restore defaults</button><span id="mark-pending" role="status" hidden></span></div>
           </section>
+          <div id="reader-mark-status" class="reader-mark-status"><strong>Currently shown</strong><div id="reader-mark-summary" role="status"></div></div>
           <div id="passage-words" class="passage-words"></div><div id="reader-legend" class="reader-legend" aria-live="polite"></div>
         </section>
-        <details id="passage-coverage" class="panel">
-          <summary>Core list coverage</summary>
-          <fieldset class="coverage-choices">
-            <legend class="check-visually-hidden">Core list to compare</legend>
-            <label><input type="radio" name="coverage-target" value="90" aria-label="90% core list" checked><span>90%</span></label>
-            <label><input type="radio" name="coverage-target" value="95" aria-label="95% core list"><span>95%</span></label>
-            <label><input type="radio" name="coverage-target" value="98" aria-label="98% core list"><span>98%</span></label>
-          </fieldset>
-          <p id="passage-coverage-value" class="coverage-value" role="status"></p>
+        <section id="passage-coverage" class="panel" aria-labelledby="coverage-heading">
+          <h2 id="coverage-heading">Compare with a word list</h2>
+          <div class="coverage-result-row">
+            <label class="check-visually-hidden" for="coverage-list">Word list to compare</label>
+            <select id="coverage-list">
+              <option value="90">90% list</option>
+              <option value="95" selected>95% list</option>
+              <option value="98">98% list</option>
+            </select>
+            <p id="passage-coverage-value" class="coverage-value" role="status"></p>
+          </div>
           <button id="coverage-outside" type="button" hidden></button>
-          <details class="list-help comparison-help"><summary>Which list should I use?</summary><div class="list-explanation">
-            <p>90% gives you a shorter list to plan vocabulary teaching. 95% is a reading target with some support. 98% is a higher target for more independent reading.</p>
-            <p>In a 100-word passage, knowing 95 words leaves about 5 unfamiliar. Knowing 98 leaves about 2.</p>
-            <p>The list names come from the Hong Kong texts in our study. In your text, repeated words count each time. Your pupils may know a different set of words.</p>
+          <details class="list-help comparison-help"><summary>What do these numbers mean?</summary><div class="list-explanation">
+            <p>The lists were built to cover at least 90, 95 or 98 in every 100 words counted in each of four Hong Kong text collections. The result above counts words from your own passage, including repeats.</p>
+            <p>The 90% list is a compact teaching list. Research suggests that knowing about 95 in 100 words can help students reach a basic understanding with guidance. Knowing about 98 in 100 gives them a better chance of understanding a passage well enough to read it on their own. Decide which words your class may need help with.</p>
           </div></details>
-        </details>
+        </section>
         </div>
         <div id="text-side-boundary">
           <aside id="text-side-column" aria-label="Word information">
@@ -247,20 +257,20 @@
     </section>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script src="tokenizer.js?v=2de3f5beb5da1fb9"></script><script src="contractions.js?v=61ff67a51f81566b"></script><script src="ai_runtime_config.js?v=929e26ea0e765e99"></script><script src="ai_public_config.js?v=452823c55196247c"></script><script src="ai_filter_contract.js?v=108"></script><script src="compound_release.js?v=63109f6fa981cd84"></script><script src="compound_data.js?v=110-f37abf5c8974553b"></script><script src="cpb100.js?v=f02f88c404a3397b"></script>
+  <script src="tokenizer.js?v=2de3f5beb5da1fb9"></script><script src="contractions.js?v=61ff67a51f81566b"></script><script src="ai_runtime_config.js?v=929e26ea0e765e99"></script><script src="ai_public_config.js?v=452823c55196247c"></script><script src="ai_filter_contract.js?v=135"></script><script src="compound_release.js?v=63109f6fa981cd84"></script><script src="compound_data.js?v=110-f37abf5c8974553b"></script><script src="cpb100.js?v=f02f88c404a3397b"></script>
   <script src="ai_form_release.js?v=8992c7c392f5379f"></script><script src="ai_form_filter.js?v=122"></script><script src="text_normalization.js?v=393bba4c1c7b00a1"></script><script src="coverage_lists_release.js?v=219c37b6a013bf10"></script><script src="word_views.js?v=b660bc4263c35238"></script>
 <script src="word_view_controller.js?v=123"></script>
 <script src="coverage98_release.js?v=108"></script>
-  <script src="coverage_lists.js?v=123"></script><script src="static_api.js?v=122"></script><script src="xlsx_export.js?v=2026-11-20-feedback-selected-words"></script><script src="selected_words.js?v=114"></script><script src="lesson_contract.js?v=72c5d7a2d8c2f7e9"></script><script src="lesson_library.js?v=2026-11-20-vocabulary-labels"></script><script src="lesson_library_ui.js?v=f681ed1b42d4172f"></script><script src="lesson_workspace.js?v=124"></script><script src="text_word_panel.js?v=121"></script><script src="reader_highlight_policy.js?v=118"></script><script src="text_workspace.js?v=121"></script><script src="identity_migration.js?v=01292fa9fc45e57e"></script><script src="lesson_data_refresh.js?v=d25e7a50d83c6cdd"></script><script src="word_family_results.js?v=f72e92da73281d77"></script><script src="evidence_tokens.js?v=122"></script><script src="compound_teaching.js?v=06139b11bb64a2f7"></script><script src="compound_ui.js?v=124"></script><script src="word_origins_release.js?v=e3985a70017827eb"></script><script src="word_origins.js?v=459b679056a4fe9e"></script><script src="full_database_release.js?v=7ab855ea3807d073"></script><script src="full_database_download.js?v=123"></script>
+  <script src="coverage_lists.js?v=135"></script><script src="static_api.js?v=142"></script><script src="xlsx_export.js?v=2026-11-20-feedback-selected-words"></script><script src="selected_words.js?v=114"></script><script src="lesson_contract.js?v=72c5d7a2d8c2f7e9"></script><script src="lesson_library.js?v=2026-11-20-vocabulary-labels"></script><script src="lesson_library_ui.js?v=f681ed1b42d4172f"></script><script src="lesson_workspace.js?v=124"></script><script src="text_word_panel.js?v=121"></script><script src="reader_highlight_policy.js?v=152"></script><script src="text_workspace.js?v=153"></script><script src="identity_migration.js?v=01292fa9fc45e57e"></script><script src="lesson_data_refresh.js?v=d25e7a50d83c6cdd"></script><script src="word_family_results.js?v=142"></script><script src="evidence_tokens.js?v=140"></script><script src="compound_teaching.js?v=06139b11bb64a2f7"></script><script src="compound_ui.js?v=124"></script><script src="word_origins_release.js?v=e3985a70017827eb"></script><script src="word_origins.js?v=459b679056a4fe9e"></script><script src="full_database_release.js?v=7ab855ea3807d073"></script><script src="full_database_download.js?v=123"></script>
   <script src="lexical_uses.js?v=1dd00d967607dcf3"></script>
-  <script src="teacher_help_content.js?v=125"></script><script src="teacher_help.js?v=117"></script>
-  <script src="list_downloads_release.js?v=108-d06019623ce2d4cf"></script><script src="list_downloads.js?v=123"></script>
+  <script src="teacher_visual_guide.js?v=155"></script><script src="teacher_help.js?v=155"></script>
+  <script src="list_downloads_release.js?v=108-d06019623ce2d4cf"></script><script src="list_downloads.js?v=137"></script>
   <script src="text_primary_owner.js?v=112"></script>
-<script src="browse_column_filters.js?v=122"></script><script src="app.js?v=123"></script><script src="ai_filter.js?v=124"></script>
+<script src="browse_column_filters.js?v=135"></script><script src="app.js?v=144"></script><script src="ai_filter.js?v=124"></script>
   <script src="feedback_contract.js?v=2026-11-20-feedback-selected-words"></script><script src="feedback.js?v=2026-11-20-feedback-selected-words"></script>
   <script src="home.js?v=5cb6e4fe9cfbed47"></script>
-  <script src="onboarding_contract.js?v=117"></script><script src="onboarding.js?v=125"></script>
-  <script src="privacy_contract.js?v=65543dc406e2c362"></script><script src="privacy.js?v=116"></script>
+  <script src="onboarding_contract.js?v=133"></script><script src="onboarding.js?v=144"></script>
+  <script src="privacy_contract.js?v=65543dc406e2c362"></script><script src="privacy.js?v=133"></script>
   <script src="streamlined.js?v=20261125-web102"></script>
 </body>
 </html>

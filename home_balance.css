@@ -36,15 +36,6 @@
 #view-home .home-task > span:not(.home-task-arrow) { grid-column:2; grid-row:2; font-size:clamp(20px,1.1vw,26px); line-height:1.5; }
 #view-home .home-task .home-task-arrow { grid-column:3; grid-row:1 / span 2; font-size:32px; color:var(--green); }
 #view-home .home-task:hover { border-color:var(--green); box-shadow:0 5px 18px rgba(26,56,42,.07); }
-#view-home .first-visit-invitation {
-  background:transparent; border:0; border-top:1px solid var(--line);
-  border-radius:0; padding:18px 0 0; margin:22px 0 0; gap:12px 24px;
-}
-#view-home .first-visit-invitation > div:first-child { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; flex:1 1 auto; }
-#view-home .first-visit-invitation h2 { font-size:22px; line-height:1.5; margin:0; }
-#view-home .first-visit-invitation p { font-size:22px; margin:0; color:var(--muted); }
-#view-home .first-visit-invitation .onboarding-actions { margin:0; }
-#view-home .first-visit-invitation [data-start-onboarding] { background:#fff; color:var(--green); border-color:var(--green); }
 @media (max-width:1100px) {
   #view-home .home-tasks { grid-template-columns:1fr; gap:16px; }
   #view-home .home-task { min-height:132px; padding:24px; }
@@ -56,7 +47,6 @@
   #view-home .home-copy { grid-row:1; }
   #view-home .home-tasks { grid-row:2; }
   #view-home .home-hero img { grid-row:3; }
-  #view-home .first-visit-invitation { grid-row:4; }
   #view-home .home-copy h1 { font-size:36px; margin-bottom:18px; }
   #view-home .home-copy > p.home-intro { font-size:22px; }
   #view-home .home-hero img { width:100%; max-height:none; border-radius:16px; }

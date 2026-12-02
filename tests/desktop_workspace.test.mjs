@@ -33,9 +33,9 @@ test('a refreshed panel keeps the exact occurrence but uses its new range-specif
 });
 test('the guide advances inside the reading workspace and returns to exploration when the panel closes',()=>{
   const context={view:'check',hasCheckedText:true,inlineWordFromText:true};
-  assert.equal(guide.advance('explore',context),'choose');
-  assert.equal(guide.advance('choose',{...context,inlineWordFromText:false}),'explore');
-  assert.equal(guide.advance('choose',{view:'check',hasCheckedText:false,inlineWordFromText:false}),'check');
+  assert.equal(guide.advance(context),null);
+  assert.equal(guide.advance({...context,inlineWordFromText:false}),'explore');
+  assert.equal(guide.advance({view:'check',hasCheckedText:false,inlineWordFromText:false}),'check');
 });
 
 import '../text_workspace.js';

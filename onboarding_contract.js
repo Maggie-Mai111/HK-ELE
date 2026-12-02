@@ -12,24 +12,20 @@
       remember() { seen = true; try { storage?.setItem(KEY, "seen"); } catch { /* Remember for this page. */ } },
     };
   }
-  function offer(context, choice, blocked) {
-    return !!context?.ready && context.view === "browse" && !blocked && !context.hasSavedWords &&
-      !context.hasLookupInput && !context.hasDraft && !context.hasPreviousText && !context.hasCheckedText && !choice.returning && !choice.seen();
+  function openAfterConsent(context, choice) {
+    return !!context && !choice.returning && !choice.seen() && !context.hasSavedWords &&
+      !context.hasLookupInput && !context.hasDraft && !context.hasPreviousText && !context.hasCheckedText;
   }
   function start(context) {
     return {useExample: !context.hasDraft && !context.hasPreviousText && !context.hasCheckedText, step: context.hasCheckedText ? "explore" : "check"};
   }
-  function advance(step, context) {
-    if (!context || !["check", "word", "list"].includes(context.view)) return null;
-    if (context.view === "list") return context.hasSelectedWords ? "saved" : null;
-    if (context.view === "word") return context.wordFromText ? "choose" : null;
-    return context.hasCheckedText ? context.inlineWordFromText ? "choose" : "explore" : "check";
+  function advance(context) {
+    if (context?.view !== "check" || context.inlineWordFromText) return null;
+    return context.hasCheckedText ? "explore" : "check";
   }
   function lookupStage(context) {
-    if (context?.view === "browse") return context.lookupReady ? "lookup-results" : "lookup-search";
-    if (context?.view === "word" && context.lookupFromBrowse) return "lookup-word";
-    if (context?.view === "list" && context.hasSelectedWords) return "saved";
-    return null;
+    if (context?.view !== "browse") return null;
+    return context.lookupReady ? "lookup-results" : "lookup-search";
   }
-  root.HKELE_ONBOARDING_CONTRACT = Object.freeze({KEY, storageState, offer, start, advance, lookupStage});
+  root.HKELE_ONBOARDING_CONTRACT = Object.freeze({KEY, storageState, openAfterConsent, start, advance, lookupStage});
 })(globalThis);

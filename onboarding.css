@@ -1,30 +1,22 @@
-/* A single optional guide, in the page flow; no overlay or smaller type. */
-.first-visit-invitation[hidden], .onboarding-coach[hidden], .onboarding-coach [hidden] { display:none !important; }
+/* Practice hints shown after trying an example. */
+.onboarding-coach[hidden], .onboarding-coach [hidden] { display:none !important; }
 .onboarding-coach {
   border:1px solid var(--line); border-left:5px solid var(--green);
   background:var(--mint); color:var(--ink); padding:22px 26px; border-radius:10px;
   font-size:var(--work-copy,24px); line-height:1.5;
 }
-#first-visit-invitation { display:flex; flex-wrap:wrap; gap:4px 10px; margin:0 0 6px; }
-#first-visit-invitation button { min-height:36px; padding:4px 8px; font-size:15px; }
-#first-visit-invitation [data-start-onboarding] { color:var(--green-dark); font-weight:700; }
 .onboarding-coach h2 { margin:0; font:700 20px/1.3 Inter,Segoe UI,Arial,sans-serif; }
 .onboarding-coach p { margin:8px 0 0; }
-.onboarding-actions, .onboarding-coach-heading { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
-.onboarding-coach-heading { justify-content:space-between; }
+.onboarding-coach-heading { display:flex; flex-wrap:wrap; align-items:center; gap:12px; justify-content:space-between; }
 .onboarding-coach-heading button { flex:0 0 auto; }
 .onboarding-coach button { font-size:16px; min-height:38px; white-space:normal; }
 .onboarding-coach { margin:8px 0; padding:10px 14px; font-size:16px; scroll-margin-top:150px; }
-.onboarding-coach .onboarding-actions:not(:has([data-guide-list]:not([hidden]))) { display:none; }
-.onboarding-actions { margin-top:14px; }
 #view-check .guide-highlight-note { margin:2px 0 10px; color:var(--muted); font-size:16px; }
 .onboarding-target { outline:2px solid var(--green); outline-offset:4px; }
 .onboarding-target:focus-visible { outline-width:3px; }
 html[data-onboarding-step="check"][data-onboarding-example] #text-input { height:168px; min-height:168px; }
 html[data-onboarding-step="check"] #check-compose > .hint,
-html[data-onboarding-step="explore"] #checked-reader > .hint,
-html[data-onboarding-step="saved"] #view-list > .hint { display:none; }
-html[data-consent-pending] .first-visit-invitation, html[data-privacy-open] .first-visit-invitation,
+html[data-onboarding-step="explore"] #checked-reader > .hint { display:none; }
 html[data-consent-pending] .onboarding-coach, html[data-privacy-open] .onboarding-coach { display:none; }
 @media(max-width:760px) {
   .onboarding-coach { padding:18px; }

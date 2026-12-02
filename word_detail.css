@@ -25,7 +25,7 @@ main:has(#view-word.active) { width:100%; max-width:none; }
 #view-word .word-evidence-group .evidence-item > span { font-size:var(--work-note); color:#435c4d; font-weight:500; line-height:1.45; }
 #view-word .word-evidence-group .evidence-item > strong { margin-top:3px; font-size:var(--work-copy); color:#203b2e; line-height:1.45; }
 #view-word .word-evidence-group .evidence-tokens { font-size:inherit; }
-#view-word .word-evidence-group .evidence-token { font-size:var(--work-note); padding:3px 5px; line-height:1.45; }
+#view-word .word-evidence-group :is(.evidence-token,.evidence-badge) { font-size:var(--work-note); padding:3px 5px; line-height:1.45; }
 #view-word [aria-labelledby="word-teaching-title"] .evidence-item:last-child { grid-column:1/-1; }
 #view-word .word-family-frequency { grid-column:1/-1; background:#f3f8f5; }
 #view-word .family-summary :is(.evidence-item > span,.level-note) { font-size:var(--work-note); }
