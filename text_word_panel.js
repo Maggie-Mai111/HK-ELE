@@ -53,6 +53,7 @@
       host.hidden = false;
       host.innerHTML = `<header class="inline-word-heading"><h2 id="inline-word-title" tabindex="-1">${esc(item.surface)}</h2><button type="button" data-inline-close aria-label="Close word information">Close</button></header>
         ${selectedOwner ? `<p class="inline-family">Word family: <strong>${esc(selectedOwner.display_family)}</strong></p>` : ""}
+        ${item.status === "UNSUPPORTED" ? "" : root.HKELE_DICTIONARY_LOOKUP.link(selectedOwner?.matched_form_evidence?.form || item.surface)}
         <div data-inline-context></div>
         ${!selectedOwner ? expansion ? `<p>Full form: ${esc(expansion)}</p>` : owners.length > 1 ? `<p>Choose the family that fits this sentence.</p><div class="inline-owner-choices">${owners.map((row,index) => `<button type="button" data-inline-owner="${index}">${esc(row.display_family)}</button>`).join("")}</div>` : `<p>${item.status === "UNSUPPORTED" ? "No word entry for this part." : item.status === "BLOCKED" ? "Check the spelling or use in this sentence." : "No automatic match in this text."}</p>` : ""}
         ${selectedOwner ? '<div class="inline-main-actions"><button type="button" class="primary" data-inline-add disabled>Add to selected words</button><button type="button" data-inline-full aria-label="View full word information">Full details →</button></div>' : ""}

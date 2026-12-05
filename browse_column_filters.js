@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
   const stages = ["P1","P2","P3","P4","P5","P6","S1","S2","S3","S4","S5","S6"];
-  const scopes = [["full","All entries"],["core","90% list"],["core95","95% list"],["core98","98% list"]];
+  const scopes = [["full","All entries"],["core","HK-ELE 90% list"],["core95","HK-ELE 95% list"],["core98","HK-ELE 98% list"]];
   const hkBands = [["HK Top 1k","HK Top 1,000"],["HK Top 2k","HK Top 2,000"],["HK Top 3k","HK Top 3,000"],
     ["HK Top 5k","HK Top 5,000"],["HK Top 10k","HK Top 10,000"],["HK 10k+","HK 10,001 and above"]];
   const missing = "@none";
@@ -9,10 +9,9 @@
   const absent = label => [missing,label];
   const fields = {
     family:{kind:"text",short:"Word family",input:"Part of the family name"},
-    status:{kind:"choice",short:"Word list",choices:()=>scopes},
+    status:{kind:"choice",short:"HK-ELE lists",choices:()=>scopes},
     overall:{kind:"range",short:"Overall rank"},
     hk:{kind:"rankBand",short:"HK rank",choices:()=>hkBands},
-    first_seen:{kind:"choice",short:"HK textbooks",choices:()=>[...options(stages),absent("No HK textbook record")]},
     external:{kind:"choice",short:"US grade",choices:()=>[...options(root.HKELE_EDUCATION_FILTERS.US_REFERENCE_LABELS),absent("No US grade reference")]},
     academic:{kind:"choice",short:"AWL",choices:()=>[["listed","Listed"],absent("No AWL record")]},
     subjects:{kind:"choice",short:"MSVL",choices:()=>[["any","Any recorded subject"],...options(root.HKELE_EVIDENCE_TOKENS.subjectLabels),absent("No MSVL record")]},

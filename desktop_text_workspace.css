@@ -24,7 +24,7 @@
 #view-check #text-word-panel .inline-word-records { margin:10px 0 0; font-size:var(--work-note); }
 #view-check #text-word-panel .inline-record-group { padding:8px 0 0; margin-top:8px; border-top:1px solid var(--line); }
 #view-check #text-word-panel .inline-record-group h3 { margin:0 0 5px; font-size:var(--work-note); font-weight:750; }
-#view-check #text-word-panel .inline-record-group dl { display:grid; gap:6px; margin:0; line-height:1.35; }
+#view-check #text-word-panel .inline-record-group dl { display:grid; gap:8px 16px; margin:0; line-height:1.35; }
 #view-check #text-word-panel .inline-record-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,7.75rem),1fr)); }
 #view-check #text-word-panel .inline-record-stack { grid-template-columns:minmax(0,1fr); }
 #view-check #text-word-panel .inline-record-group dt { color:var(--muted); }

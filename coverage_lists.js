@@ -1,6 +1,6 @@
 (function(root) {
   "use strict";
-  const labels = Object.freeze({"90":"90% list","95":"95% list","98":"98% list"});
+  const labels = Object.freeze({"90":"HK-ELE 90% list","95":"HK-ELE 95% list","98":"HK-ELE 98% list"});
   const lists = {get "98"(){return {label:labels["98"],families:root.HKELE_COVERAGE_98.sources[root.HKELE_WORD_VIEW?.get()||"all"].families};},get "90"(){return {label:labels["90"],families:root.HKELE_WORD_VIEW?.counts()["90"]??1625};},get "95"(){return {label:labels["95"],families:root.HKELE_WORD_VIEW?.counts()["95"]??2767};}};
   const familyView = family => family?.word_view === "familiar" ? "familiar" : "all";
   function inFamily(family,target="90") {

@@ -52,16 +52,16 @@ test('teacher AI review defaults to Full, with an explicit Core option',()=>{
   assert.deepEqual(contract.applyToRows(rows,contract.teacherResult(raw,'core').filters,{}).families.map(f=>f.baseword_key),['core']);
   assert.doesNotMatch([reviewed.summary,...contract.describeConditions(reviewed.filters)].join(' '),/Candidate|Reference/);
 });
-test('teacher scope controls offer the full database and three coverage lists',()=>{
+test('one column filter and independent downloads offer the four list choices',()=>{
   assert.equal(contract.teacherScope('Find HK-ELE Word List words with root act','full'),'core');
   assert.equal(contract.interpreterQuery('HK-ELE Word List root act'),'HK-ELE Word List root act');
 
   const html=readFileSync(join(root,'index.html'),'utf8');
-  assert.deepEqual([...html.matchAll(/class="scope(?: active)?" data-scope="([^"]+)"/g)].map(m=>m[1]).sort(),['core','core95','core98','full']);
-  assert.doesNotMatch(html,/Candidate|Candidate \+ reference|value="broader"/);
-  for (const label of ['90% list', '95% list', '98% list']) {
-    assert.ok(html.includes('<strong>' + label + '</strong>'));
-    assert.ok(html.includes('>' + label + '</option>'));
+  assert.doesNotMatch(html,/class="scope(?: active)?"/);
+  const columns=readFileSync(join(root,'browse_column_filters.js'),'utf8');
+  for (const [value,label] of [['full','All entries'],['core','HK-ELE 90% list'],['core95','HK-ELE 95% list'],['core98','HK-ELE 98% list']]) {
+    assert.ok(columns.includes('"'+value+'","'+label+'"'));
+    assert.ok(html.includes('<option value="'+value+'">'+label+'</option>'));
   }
   assert.match(html,/<table id="family-table">/);
 });

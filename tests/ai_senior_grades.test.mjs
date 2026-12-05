@@ -10,7 +10,7 @@ const formFilter=globalThis.HKELE_AI_WORD_FILTER;
 const grades=['P1','P2','P3','P4','P5','P6','S1','S2','S3','S4','S5','S6'];
 const common={scope:'full',limit:100,sort:'overall'};
 
-test('Web AI accepts and displays P1–S6 ranges in chronological order',()=>{
+test('Legacy P1–S6 data remains valid but public AI declines textbook-grade searches',()=>{
   assert.deepEqual([...contract.GRADES],grades);
   for(let start=0;start<grades.length;start++)for(let end=start;end<grades.length;end++){
     const filters=contract.validateConditions({...common,earliestObservedFrom:grades[start],earliestObservedTo:grades[end]});
@@ -24,7 +24,7 @@ test('Web AI accepts and displays P1–S6 ranges in chronological order',()=>{
   for(const level of ['S4','S5','S6']){
     const filters=contract.validateConditions({...common,earliestObservedFrom:level,earliestObservedTo:level});
     const result=contract.teacherResult({status:'ready',summary:'Textbook record filter',filters,clarifyingQuestion:null,warnings:[]});
-    assert.equal(result.filters.earliestObservedFrom,level);
+    assert.equal(result.status,'unsupported');assert.equal(result.filters,null);
     assert.ok(contract.describeConditions(filters).some(text=>text.includes(level)));
   }
   assert.throws(()=>contract.validateConditions({...common,earliestObservedTo:'S7'}));

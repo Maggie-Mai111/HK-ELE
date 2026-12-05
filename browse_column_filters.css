@@ -25,3 +25,5 @@
 .browse-filter-ranks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .browse-filter-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
 #view-browse .browse-filter-actions button { min-height:40px; padding:5px 9px; }
+
+.browse-filter-chip{display:inline-flex;align-items:stretch;gap:0}.browse-filter-chip button{min-height:36px}.browse-filter-chip button:first-child{border-radius:6px 0 0 6px}.browse-filter-chip button:last-child{border-radius:0 6px 6px 0;min-width:36px}

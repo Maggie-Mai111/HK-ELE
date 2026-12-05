@@ -19,3 +19,5 @@
 #text-tools>.workspace-disclosure{margin:12px 0 0}
 
 .passage-words .hk-third,.reader-legend .hk-third{background:#e4effa;color:#234b73}.passage-words .hk-medium,.reader-legend .hk-medium{background:#f8e9ef;color:#773d58}.passage-words .hk-high,.reader-legend .hk-high{background:#ecece5;color:#54543b}
+
+#reader-year-match{border:0;padding:6px 0 0;margin:0;display:flex;gap:10px;flex-wrap:wrap}#reader-year-match[hidden]{display:none}#reader-year-match label{font-size:.85rem;display:flex;align-items:center;gap:4px;min-height:32px}

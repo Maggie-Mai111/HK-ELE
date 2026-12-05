@@ -4,7 +4,7 @@
   padding:clamp(12px,1.4vw,24px) clamp(12px,2vw,36px) 12px;
 }
 #view-browse > :not(#browse-table-shell) { flex:none; }
-#view-browse #browse-table-shell { max-block-size:55dvh; }
+#view-browse #browse-table-shell { max-block-size:none; max-height:none; }
 #view-browse .hero.browse-heading {
   padding:0; margin:0 0 10px; gap:6px 16px; background:none; border:0; box-shadow:none;
 }
@@ -109,11 +109,11 @@
 #view-browse .table-scroll-hint { font-size:14px; line-height:1.4; }
 @media (min-width:900px) {
   body:has(#view-browse.active:not(.word-search-mode)) {
-    display:flex; flex-direction:column; block-size:100dvh;
+    display:block; block-size:auto;
   }
-  body:has(#view-browse.active:not(.word-search-mode)) > main { display:flex; flex:1; min-block-size:0; margin:0 auto; }
+  body:has(#view-browse.active:not(.word-search-mode)) > main { display:block; margin:0 auto; }
   body:has(#view-browse.active) > .site-header { flex:none; }
-  #view-browse:not(.word-search-mode) #browse-table-shell { flex:1; min-block-size:12rem; max-block-size:none; }
+  #view-browse:not(.word-search-mode) #browse-table-shell { flex:none; min-block-size:0; max-block-size:max(32rem,75dvh); max-height:max(32rem,75dvh); }
   #view-browse .table-scroll-hint { display:none; }
   #view-browse .search-toolbar { grid-template-columns:minmax(170px,1fr) auto auto minmax(13.5rem,auto); }
   #view-browse #browse-search-form > label { grid-column:auto; }
@@ -138,3 +138,7 @@ body:has(:is(#view-browse,#view-check,#view-word).active) .site-header :is(.nav-
   #view-browse #browse-search-form > .browse-sort-control { grid-column:auto; }
 }
 
+
+/* Table space must not shrink to the leftover space below search controls. */
+#view-browse #browse-table-shell { flex:none; max-block-size:max(32rem,75dvh); max-height:max(32rem,75dvh); }
+#view-browse .family-search-scroll, #view-word .form-table-shell { max-height:max(32rem,75dvh); }

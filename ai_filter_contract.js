@@ -367,9 +367,9 @@ root.HKELE_EDUCATION_FILTERS=Object.freeze(exports);})(globalThis);
   }
 
   function describeConditions(filters, scope) {
-    const items = [scope === "core98" ? "Scope: 98% list" : scope === "core95" ? "Scope: 95% list" : scope === "core" ? "Scope: 90% list" : filters.scope === "full" ? "Scope: Full database" : filters.scope === "candidate" ? "Scope: HK-ELE Word List" : "Scope: saved word data (partial)"];
+    const items = [scope === "core98" ? "Scope: HK-ELE 98% list" : scope === "core95" ? "Scope: HK-ELE 95% list" : scope === "core" ? "Scope: HK-ELE 90% list" : filters.scope === "full" ? "Scope: Full database" : filters.scope === "candidate" ? "Scope: HK-ELE Word List" : "Scope: saved word data (partial)"];
     if (filters.semanticQuery) items.push(`Looking for: ${filters.semanticQuery}`);
-    if (filters.earliestObservedFrom || filters.earliestObservedTo) items.push(filters.earliestObservedFrom && filters.earliestObservedTo ? `First seen in HK textbooks: ${filters.earliestObservedFrom}–${filters.earliestObservedTo}` : filters.earliestObservedFrom ? `First seen in HK textbooks: ${filters.earliestObservedFrom} or later` : `First seen in HK textbooks: ${filters.earliestObservedTo} or earlier`);
+    if (filters.earliestObservedFrom || filters.earliestObservedTo) items.push(filters.earliestObservedFrom && filters.earliestObservedTo ? `First seen in HK English textbooks: ${filters.earliestObservedFrom}–${filters.earliestObservedTo}` : filters.earliestObservedFrom ? `First seen in HK English textbooks: ${filters.earliestObservedFrom} or later` : `First seen in HK English textbooks: ${filters.earliestObservedTo} or earlier`);
     const range = (label, minimum, maximum) => { if (minimum !== undefined || maximum !== undefined) items.push(minimum !== undefined && maximum !== undefined ? `${label}: ${minimum.toLocaleString("en")}–${maximum.toLocaleString("en")}` : minimum !== undefined ? `${label}: ${minimum.toLocaleString("en")} or lower priority` : `${label}: up to ${maximum.toLocaleString("en")}`); };
     range("Overall family rank", filters.overallRankMin, filters.overallRankMax);
     range("HK family rank", filters.hkRankMin, filters.hkRankMax);
@@ -386,8 +386,9 @@ root.HKELE_EDUCATION_FILTERS=Object.freeze(exports);})(globalThis);
   }
 
   function teacherScope(query, selected = "full", intent) {
-    if (/98\s*%/.test(query)) return "core98";
     if (intent?.requestedScope !== undefined) return intent.requestedScope ?? (selected === "core98" ? "core98" : selected === "core95" ? "core95" : selected === "core" ? "core" : "full");
+    query = query.normalize("NFKC");
+    if (/98\s*%/.test(query)) return "core98";
     if (/95\s*%/.test(query)) return "core95";
     if (/90\s*%/.test(query)) return "core";
     if (/full database|entire database|whole database|完整(?:数据库|词库)|全部词库/i.test(query)) return "full";
@@ -399,9 +400,10 @@ root.HKELE_EDUCATION_FILTERS=Object.freeze(exports);})(globalThis);
     return query.trim();
   }
   function teacherResult(raw, scope = "full") {
-    const result = validateResult(raw);
+    let result = validateResult(raw);
+    if (result.filters?.earliestObservedFrom || result.filters?.earliestObservedTo) result = {status:"unsupported",summary:"Textbook years are source records, not search filters. See Textbook examples in word details.",filters:null,clarifyingQuestion:null,warnings:[]};
     const teacherText = text => text.replace(/Candidate\s*(?:and|\+)\s*Reference/gi, "HK-ELE Word List").replace(/Reference[ -]only/gi, "other database").replace(/\bCandidate\b/g, "HK-ELE Word List");
-    return {...result, teacherScope:scope, filters:result.filters ? {...result.filters, scope:scope === "core" ? "candidate" : "full"} : null, summary:result.filters ? `${scope === "core98" ? "98% list" : scope === "core95" ? "95% list" : scope === "core" ? "90% list" : "Full database"} words matching these filters.` : teacherText(result.summary), clarifyingQuestion:result.clarifyingQuestion ? teacherText(result.clarifyingQuestion) : null, warnings:result.warnings.map(teacherText)};
+    return {...result, teacherScope:scope, filters:result.filters ? {...result.filters, scope:scope === "core" ? "candidate" : "full"} : null, summary:result.filters ? `${scope === "core98" ? "HK-ELE 98% list" : scope === "core95" ? "HK-ELE 95% list" : scope === "core" ? "HK-ELE 90% list" : "Full database"} words matching these filters.` : teacherText(result.summary), clarifyingQuestion:result.clarifyingQuestion ? teacherText(result.clarifyingQuestion) : null, warnings:result.warnings.map(teacherText)};
   }
   return Object.freeze({GRADES, HK_BANDS, MSVL_SUBJECTS, FILTER_KEYS, ValidationError, validateConditions, validateResult, applyToRows, describeConditions, teacherScope, interpreterQuery, teacherResult});
 });

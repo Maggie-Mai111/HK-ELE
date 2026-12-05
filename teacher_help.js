@@ -17,7 +17,7 @@
 
   function illustration(step) {
     const image = step.image;
-    const imageUrl = esc(image.file + "?v=155");
+    const imageUrl = esc(image.file + "?v=165");
     const boxes = image.markers.map(({left, top, width, height, badge}, index) =>
       `<span class="help-marker" data-badge="${esc(badge)}" style="--left:${left}%;--top:${top}%;--width:${width}%;--height:${height}%" aria-hidden="true"><span>${marker(index)}</span></span>`).join("");
     const callouts = step.callouts.map(([label, body, bullets, closing], index) => {
@@ -129,5 +129,5 @@
     dialog.querySelector("#help-visual-step-title").focus({preventScroll:true});
   });
   document.addEventListener("hkele:open-welcome-guide", () => open("welcome", headerGuide));
-  document.querySelectorAll("[data-teacher-help]").forEach(button => button.addEventListener("click", () => open(button.dataset.teacherHelp, button)));
+  document.addEventListener("click", event => { const button = event.target.closest("[data-teacher-help]"); if (button) open(button.dataset.teacherHelp, button); });
 })();

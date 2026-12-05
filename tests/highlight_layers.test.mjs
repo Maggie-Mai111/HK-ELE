@@ -22,3 +22,19 @@ test('only the chosen year source is matched and missing US references remain un
  assert.equal(policy.layerMarks(settings,{firstSeen:'P2',usGrade:'Grades 2–3'}).year,true);
  assert.equal(policy.layerMarks({...settings,yearSource:'none'},{firstSeen:'P5',usGrade:'Grade 3'}).year,false);
 });
+
+test('US only and or later use inclusive grade ranges without changing other layers',()=>{
+ const ranges=[['Kindergarten',0,0],['Kindergarten–Grade 1',0,1],['Grade 3',3,3],['Grades 2–3',2,3],['Grades 3–4',3,4],['Grades 4–5',4,5],['Grade 12–College',12,12]];
+ for(let grade=0;grade<=12;grade++)for(const [label,start,end] of ranges){
+  assert.equal(policy.includesUsGrade(label,String(grade),'only'),grade>=start&&grade<=end);
+  assert.equal(policy.includesUsGrade(label,String(grade),'later'),grade<=end);
+ }
+ for(const label of [null,'','—','P3','Grades 5–2','Grade 30'])assert.equal(policy.includesUsGrade(label,'3','later'),false);
+ for(const grade of ['',null,'-1','13','x'])assert.equal(policy.includesUsGrade('Grade 12–College',grade,'later'),false);
+ const s={...policy.layerDefaults,list:'95',yearSource:'us',usGrade:'3',yearMatch:'only'};
+ const facts={rank:100,inList:true,cpb:true,usGrade:'Grades 4–5'};
+ const only=policy.layerMarks(s,facts),later=policy.layerMarks({...s,yearMatch:'later'},facts);
+ assert.equal(only.year,false);assert.equal(later.year,true);assert.equal(only.rank,later.rank);assert.equal(only.list,later.list);
+ assert.equal(policy.layerYearLabel({...s,yearMatch:'later'}),'US grade reference: Grade 3 or later');
+ assert.equal(policy.layerYearLabel(s),'US grade reference: Grade 3 only');
+});

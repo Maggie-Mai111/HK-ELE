@@ -592,3 +592,8 @@ button,input,select,textarea{font-size:18px}
 #browse-view-status:empty { display: none; }
 #browse-view-status { margin: 0; }
 .word-download-buttons { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+
+
+.textbook-example-body { padding: 0 14px 10px; }
+.textbook-example-body ul { padding-left: 24px; }

@@ -90,7 +90,7 @@
     }
     function syncComparisonTarget() {
       renderComparison();
-      updateDraft();
+      updateChoices();
     }
     function openOccurrences(surface) {
       const occurrences = wordOccurrences(state.textAudit, surface);
@@ -101,36 +101,25 @@
       }));
       if (!dialog.open) dialog.showModal();
     }
-    function draftSettings() {
-      const yearSource = $("#reader-year-source").value;
-      const list = $("#reader-list-highlight").value;
-      return {rank:$("#reader-hk").value,list,yearSource,
-        hkYear:yearSource === "hk" ? $("#reader-class-year").value : "",
-        yearMatch:yearSource === "hk" ? $("input[name=year-match]:checked").value : "only",
-        usGrade:yearSource === "us" ? $("#reader-us-grade").value : "",
-        ...(list === "outside" ? {outsideTarget:state.coverageTarget} : {})};
-    }
-    function updateDraft() {
-      const next = draftSettings();
-      document.querySelectorAll("[data-year-fields]").forEach(field => field.hidden = field.dataset.yearFields !== next.yearSource);
-      const year = $("#reader-class-year").value;
-      $("#year-only-label").textContent = year ? year + " only" : "Selected year only";
-      $("#year-later-label").textContent = year ? year + " or later" : "Selected year or later";
-      const valid = next.yearSource === "none" || (next.yearSource === "hk" ? Boolean(next.hkYear) : next.usGrade !== "");
-      $("#reader-apply").disabled = !valid;
-      $("#mark-pending").hidden = valid && JSON.stringify(next) === JSON.stringify(highlights);
-      $("#mark-pending").textContent = !valid ? "Choose a " + (next.yearSource === "hk" ? "year" : "grade") + ", or select No year marks."
-        : JSON.stringify(next) !== JSON.stringify(highlights) ? "Apply changes to update the highlights." : "";
+    function updateChoices() {
+      const option = $("#reader-list-highlight").querySelector('[value="outside"]');
+      if (option) option.textContent = `Outside the HK-ELE ${state.coverageTarget}% list`;
+      const select=$("#reader-list-highlight");select.querySelector('[value="outside-applied"]')?.remove();
+      if (highlights.list==="outside" && highlights.outsideTarget!==state.coverageTarget) {
+        const applied=new Option(`Outside the HK-ELE ${highlights.outsideTarget}% list`,"outside-applied");applied.disabled=true;select.append(applied);select.value="outside-applied";
+      } else select.value=highlights.list;
+      $("#reader-year-match").hidden = highlights.yearSource === "none";
+      const yearLabel = highlights.yearSource === "hk" ? highlights.hkYear : highlights.usGrade === "0" ? "Kindergarten" : "Grade " + highlights.usGrade;
+      $("#year-only-label").textContent = yearLabel + " only";
+      $("#year-later-label").textContent = yearLabel + " or later";
     }
     function setHighlights(next, refresh = true) {
       highlights = {...next};
       $("#reader-hk").value = next.rank;
       $("#reader-list-highlight").value = next.list;
-      $("#reader-class-year").value = next.hkYear;
-      $("#reader-us-grade").value = next.usGrade;
-      $("#reader-year-source").value = next.yearSource;
+      $("#reader-year-choice").value = next.yearSource === "hk" ? "hk:" + next.hkYear : next.yearSource === "us" ? "us:" + next.usGrade : "none";
       $("input[name=year-match][value=" + next.yearMatch + "]").checked = true;
-      updateDraft();
+      updateChoices();
       if (refresh) renderReader();
     }
     function showOutsideList() {
@@ -182,7 +171,6 @@
       if (reset) {
         resetLessonContext();
         $("#passage-coverage .comparison-help").open = false;
-        $("#reader-class-year").value = "";
         setHighlights(policy.layerDefaults, false);
       }
       $("#check-compose").hidden=true; $("#checked-workspace").hidden=false;
@@ -210,11 +198,24 @@
       }).observe(composer);
       $("#reader-hk").replaceChildren(...policy.rankOptions.map(({value,label}) => new Option(label,value)));
       $("#reader-list-highlight").replaceChildren(...policy.layerListOptions.map(({value,label}) => new Option(label,value)));
-      $("#reader-class-year").replaceChildren(...policy.classYears.map(({value,label}) => new Option(label,value)));
-      $("#reader-us-grade").replaceChildren(new Option("Choose a grade",""), new Option("Kindergarten","0"), ...Array.from({length:12},(_,i)=>new Option("Grade "+(i+1),String(i+1))));
-      for (const selector of ["#reader-hk","#reader-list-highlight","#reader-class-year","#reader-us-grade","#reader-year-source"]) $(selector).addEventListener("change",updateDraft);
-      document.querySelectorAll("input[name=year-match]").forEach(input=>input.addEventListener("change",updateDraft));
-      $("#reader-apply").addEventListener("click",()=>{if (!$("#reader-apply").disabled) setHighlights(draftSettings());});
+      const years = $("#reader-year-choice");
+      years.replaceChildren(new Option("No year marks", "none"));
+      for (const [label, choices] of [
+        ["US grade reference", Array.from({length:13},(_,i)=>[i ? "US · Grade " + i : "US · Kindergarten","us:"+i])]
+      ]) {
+        const group = document.createElement("optgroup");group.label=label;
+        group.append(...choices.map(([label,value])=>new Option(label,value)));years.append(group);
+      }
+      years.addEventListener("change",()=>{
+        const [source,value]=years.value.split(":");
+        setHighlights({...highlights,yearSource:source,hkYear:source==="hk"?value:"",usGrade:source==="us"?value:"",yearMatch:source!=="none"&&highlights.yearSource===source?highlights.yearMatch:"only"});
+      });
+      $("#reader-hk").addEventListener("change",()=>setHighlights({...highlights,rank:$("#reader-hk").value}));
+      $("#reader-list-highlight").addEventListener("change",()=>{
+        const list=$("#reader-list-highlight").value;
+        setHighlights({...highlights,list,...(list==="outside"?{outsideTarget:state.coverageTarget}:{})});
+      });
+      document.querySelectorAll("input[name=year-match]").forEach(input=>input.addEventListener("change",()=>setHighlights({...highlights,yearMatch:input.value})));
       $("#reader-plain").addEventListener("click",()=>setHighlights(policy.layerPlain));
       $("#reader-defaults").addEventListener("click",()=>setHighlights(policy.layerDefaults));
       setHighlights(policy.layerDefaults,false);

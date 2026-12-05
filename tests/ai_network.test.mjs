@@ -26,6 +26,7 @@ function setup(online,fetchImpl){
   const window={
     HKELE_AI_PUBLIC_CONFIG:{configured:true,fixtureMode:false,endpoint:'https://example.test/api/ai/interpret-filter',turnstileSiteKey:'public-test',requestTimeoutMs:12000},
     HKELE_AI_FILTER_CONTRACT:contract,
+    HKELE_AI_REQUEST_GUARD:require('../ai_request_guard.js'),
     addEventListener:(key,fn)=>listeners.set(key,fn),
     turnstile:{render(_host,options){verifications++;options.callback('fresh-token');return 'widget-'+verifications;},remove(){},reset(){}},
   };

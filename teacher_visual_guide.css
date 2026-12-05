@@ -201,7 +201,7 @@
 .help-visual-callouts > li.help-callout-compact { border:1px solid #dbe4db; border-radius:8px; background:#fffdf9; padding:7px 11px; }
 .help-callout-compact .help-callout-title { display:none; }
 .help-visual-tools { margin:8px 0 0; padding:0; color:#36594b; font-size:.9375rem; }
-.help-visual-below figure[data-guide-image$="/find-lists.png"] { width:min(100%,680px); justify-self:center; }
+.help-visual-below figure[data-guide-image$="/find-lists.png"] { width:min(100%,460px); justify-self:center; }
 
 .help-marker[data-badge="inside-end"] > span { top:3px; left:auto; right:3px; transform:none; }
 
@@ -209,3 +209,6 @@
 .help-guide-reference summary { cursor:pointer; color:#145c4c; font-weight:600; padding:8px 0; }
 .help-guide-reference > div { padding:4px 10px; border-left:2px solid #b5d3c4; }
 .help-guide-reference p { margin:8px 0; line-height:1.55; }
+
+/* Keep the small word-meaning crop readable without enlarging it across the dialog. */
+.help-visual-grid figure[data-guide-image="images/quick-guide/word-meaning.png"] { width: 100%; max-width: 420px; margin-inline: auto; }

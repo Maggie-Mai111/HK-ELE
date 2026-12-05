@@ -16,7 +16,7 @@
       current=next;button.hidden=!next;button.disabled=busy;
       if(next){
         const edition=next.view==="familiar"?"Familiar forms":"All forms";
-        const list=root.HKELE_COVERAGE_LISTS?.labels[next.target] ?? next.target+"% list";
+        const list=root.HKELE_COVERAGE_LISTS?.labels[next.target] ?? "HK-ELE "+next.target+"% list";
         button.textContent=busy?"Preparing download…":`${list} — ${edition} (.xlsx)`;
       }
     }

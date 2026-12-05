@@ -38,7 +38,7 @@
   color: var(--muted);
 }
 #view-browse .family-form-preview button { min-height: 36px; }
-#view-browse .family-search-scroll { overflow:auto; max-height:min(64dvh,40rem); scrollbar-gutter:stable; overscroll-behavior-inline:contain; }
+#view-browse .family-search-scroll { overflow:auto; max-height:none; scrollbar-gutter:stable; overscroll-behavior-inline:contain; }
 #view-browse .family-search-table { border-collapse:separate; }
 #view-browse .family-search-table thead th { position:sticky; top:0; background:#e3eee7; z-index:1; text-transform:none; letter-spacing:0; }
 #view-browse .family-search-table tbody th { position:static; font-weight:600; text-align:left; background:transparent; text-transform:none; letter-spacing:0; }

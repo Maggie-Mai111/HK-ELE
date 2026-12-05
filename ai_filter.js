@@ -64,7 +64,7 @@
   function setBusy(value) {
     busy = value;
     input.disabled = value;
-    previewButton.disabled = !isOnline() || value || !input.value.trim() || (!config.fixtureMode && !turnstileToken);
+    previewButton.disabled = !isOnline() || value || !input.value.trim() || (!config.fixtureMode && !turnstileToken && !window.HKELE_AI_REQUEST_GUARD.retired(input.value));
     editButton.disabled = value;
     confirmButton.disabled = value;
     previewButton.textContent = value ? "Preparing search…" : "Review search";
@@ -94,7 +94,7 @@
       .replace(/^Sort: overall$/, "Sort: Overall family rank")
       .replace(/^Sort: hk$/, "Sort: HK family rank")
       .replace(/^Sort: az$/, "Sort: A–Z")
-      .replace(/^Grade: /, "First seen in HK textbooks: ")
+      .replace(/^Grade: /, "First seen in HK English textbooks: ")
       .replace(/^External level: /, "US grade reference: ")
       .replace(/^CPB 100: /, "CPB100 sight words: ")
       .replace(/^Result limit: /, "Show up to: "));
@@ -112,8 +112,8 @@
       .filter(text => !/^No filters? (?:was|were) applied\.?$/i.test(text))
       .map(text => text.replace(/\bregistered\s+/gi, ""));
     if (ready && result.filters.semanticQuery) notes.unshift("AI suggests possible matches. HK-ELE will check the word records.");
-    if (result.status === "needs_clarification") notes.unshift(result.clarifyingQuestion || "Which words would you like to find?");
-    if (result.status === "unsupported") notes.unshift("Try a simpler request or one of the examples.");
+    if (result.status === "needs_clarification") notes.unshift(result.summary, result.clarifyingQuestion || "Which words would you like to find?");
+    if (result.status === "unsupported") notes.unshift(result.summary || "We can't search for that information yet. Try one of the examples.");
     summary.textContent = notes.join(" ");
     summary.hidden = notes.length === 0;
     confirmButton.hidden = !ready;
@@ -238,11 +238,12 @@
   async function previewRequest() {
     const query = input.value.trim();
     if (!query || query.length > 300 || busy) return;
+    const localResult = window.HKELE_AI_REQUEST_GUARD.retired(query) ? window.HKELE_AI_REQUEST_GUARD.retiredResult(query) : null;
     const scopeAtRequest = selectedScope();
     const viewAtRequest = selectedView();
     const isCurrent = () => input.value.trim() === query && selectedScope() === scopeAtRequest && selectedView() === viewAtRequest;
     if (!isOnline()) { updateNetworkState(); return; }
-    if (!config.fixtureMode && (!config.configured || !turnstileToken)) {
+    if (!localResult && !config.fixtureMode && (!config.configured || !turnstileToken)) {
       setMessage("Please complete the verification and try again.", "error");
       return;
     }
@@ -250,9 +251,10 @@
     setMessage("");
     clearPreview();
     try {
-      const raw = config.fixtureMode ? await fixtureResult(query) : await workerResult(query);
+      const raw = localResult || (config.fixtureMode ? await fixtureResult(query) : await workerResult(query));
       if (!isOnline() || !isCurrent()) return;
-      renderInterpretation(contract.validateResult(raw));
+      const checked = contract.validateResult(raw);
+      renderInterpretation(window.HKELE_AI_REQUEST_GUARD.guard(query, checked));
     } catch (error) {
       if (!isOnline() || !isCurrent()) return;
       setMessage(error instanceof Error && error.message === "AI search is busy. Try again later."

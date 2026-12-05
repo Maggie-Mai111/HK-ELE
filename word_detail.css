@@ -31,7 +31,7 @@ main:has(#view-word.active) { width:100%; max-width:none; }
 #view-word .family-summary :is(.evidence-item > span,.level-note) { font-size:var(--work-note); }
 #view-word .family-summary .evidence-item > strong { font-size:var(--work-note); }
 
-#view-word .form-table-shell { max-height:min(54dvh,35rem); }
+#view-word .form-table-shell { max-height:none; }
 #view-word .form-detail-table th { top:0; text-transform:none; letter-spacing:0; }
 #view-word .form-detail-table .family-link { min-height:28px; line-height:1.35; white-space:normal; overflow-wrap:anywhere; }
 #view-word .form-detail-table .selected-marker { margin-top:3px; text-transform:none; font-weight:600; }
@@ -55,3 +55,9 @@ main:has(#view-word.active) { width:100%; max-width:none; }
   #view-word .word-evidence-group .evidence-grid { grid-template-columns:1fr; }
   #view-word .word-evidence-group { padding:16px; }
 }
+
+/* A shared, secondary lookup link for the selected word form. */
+.dictionary-lookup { display: inline-flex; align-items: center; gap: .3em; max-width: 100%; min-height: 36px; padding: 4px 0; color: #126653; font-size: .95rem; font-weight: 600; text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
+.dictionary-lookup:hover { text-decoration-thickness: 2px; }
+.dictionary-lookup:focus-visible { outline: 2px solid #126653; outline-offset: 3px; border-radius: 2px; }
+@media (max-width: 600px) { .dictionary-lookup { min-height: 44px; } }
