@@ -43,7 +43,8 @@
   }
   function create({state, $, esc, openFamily, addToList, contractionDescription, compoundUi, loadFamily, inlineWordRecords}) {
     const policy = root.HKELE_READER_POLICY;
-    let highlights = policy.layerDefaults;
+    let highlights = policy.multiDefaults;
+    let renderedMarks = new Map();
     const editor = $("#text-input");
     const composer = $("#check-compose");
     function resizeEditor() {
@@ -70,6 +71,7 @@
         return;
       }
       wordPanel.open(item, {locate, focus});
+      updateWordMarks();
     }
     function mountPassageContext(host, surface, selectedItem = state.reviewOccurrence, before = false) {
       if (!host || !selectedItem || wordKey(selectedItem.surface) !== wordKey(surface)) return;
@@ -102,64 +104,47 @@
       if (!dialog.open) dialog.showModal();
     }
     function updateChoices() {
-      const option = $("#reader-list-highlight").querySelector('[value="outside"]');
-      if (option) option.textContent = `Outside the HK-ELE ${state.coverageTarget}% list`;
-      const select=$("#reader-list-highlight");select.querySelector('[value="outside-applied"]')?.remove();
-      if (highlights.list==="outside" && highlights.outsideTarget!==state.coverageTarget) {
-        const applied=new Option(`Outside the HK-ELE ${highlights.outsideTarget}% list`,"outside-applied");applied.disabled=true;select.append(applied);select.value="outside-applied";
-      } else select.value=highlights.list;
-      $("#reader-year-match").hidden = highlights.yearSource === "none";
-      const yearLabel = highlights.yearSource === "hk" ? highlights.hkYear : highlights.usGrade === "0" ? "Kindergarten" : "Grade " + highlights.usGrade;
-      $("#year-only-label").textContent = yearLabel + " only";
-      $("#year-later-label").textContent = yearLabel + " or later";
+      for(const [key,id] of [["ranks","reader-hk"],["lists","reader-list-highlight"],["grades","reader-year-choice"]]) {
+        const host=$("#"+id),values=highlights[key];
+        host.querySelectorAll('input[type="checkbox"]').forEach(box=>box.checked=values.includes(box.value));
+        const labels=key==="ranks"?policy.rankBands.filter(x=>values.includes(x.value)).map(x=>x.label):key==="lists"?policy.multiLists.filter(x=>values.includes(x.value)).map(x=>x.short):values.map(policy.gradeLabel);
+        host.querySelector('[data-picker-summary]').textContent=key==="ranks"&&values.length===6?"All HK rank bands":labels.length>3?labels.slice(0,2).join(" + ")+" + "+(labels.length-2)+" more":labels.join(" + ")||(key==="ranks"?"No rank colours":key==="lists"?"No word-list marks":"No grade marks");
+      }
     }
     function setHighlights(next, refresh = true) {
-      highlights = {...next};
-      $("#reader-hk").value = next.rank;
-      $("#reader-list-highlight").value = next.list;
-      $("#reader-year-choice").value = next.yearSource === "hk" ? "hk:" + next.hkYear : next.yearSource === "us" ? "us:" + next.usGrade : "none";
-      $("input[name=year-match][value=" + next.yearMatch + "]").checked = true;
-      updateChoices();
-      if (refresh) renderReader();
+      highlights={ranks:[...next.ranks],lists:[...next.lists],grades:[...next.grades].sort((a,b)=>Number(a)-Number(b))};
+      updateChoices();if(refresh)renderReader();
     }
     function showOutsideList() {
-      setHighlights({...highlights,list:"outside",outsideTarget:state.coverageTarget});
+      setHighlights({...highlights,lists:[...highlights.lists.filter(x=>!x.startsWith("outside:")),"outside:"+state.coverageTarget]});
       reveal("#reader-mark-status");
     }
+    function updateWordMarks() {
+      const current=wordPanel.current(),host=$("#text-word-panel");
+      host.querySelector('[data-word-marks]')?.remove();
+      const marks=renderedMarks.get(current?.occurrence_id);if(!marks?.lists.length)return;
+      const box=document.createElement('section');box.dataset.wordMarks='';box.className='word-mark-memberships';
+      box.innerHTML='<h3>Marked word lists</h3>'+marks.lists.map(x=>`<span class="word-list-mark-label" style="--list-colour:${x.colour}">${esc(x.label)}</span>`).join('');
+      host.querySelector('[data-inline-context]').insertAdjacentElement('afterend',box);
+    }
     function renderReader() {
-      const target = highlights.list === "outside" ? highlights.outsideTarget : policy.listForCoverage(highlights.list, state.coverageTarget);
-      const coverage = root.HKELE_COVERAGE_LISTS;
-      const counts={rank:0,list:0,year:0};
-      $("#passage-words").innerHTML = segments(state.checkedText || "", state.textAudit).map(part => {
-        if (!part.item) return esc(part.text);
-        const item = part.item;
-        const owner = item.status === "RESOLVED" && item.owners.length === 1 && !item.owners[0].blocked && !item.owners[0].display_blocked ? item.owners[0] : null;
-        const form = owner?.matched_form_evidence;
-        const marks = policy.layerMarks(highlights, {
-          rank:owner?.current_hk_frequency_rank, cpb:state.cpbTokens.has(wordKey(item.surface)),
-          inList:coverage.occurrenceInList(item,target), awl:form?.awl, msvl:form?.msvl, firstSeen:form?.first_seen_hk_textbooks, usGrade:form?.external_level_reference
-        });
-        for(const key of Object.keys(counts)) if(marks[key]) counts[key]++;
-        const rankStyle = marks.rank ? ` style="background-color:${marks.rank.background};color:${marks.rank.foreground}"` : "";
-        const descriptions=[marks.rank && `HK ranks ${marks.rank.label}`,marks.list && policy.layerListLabel(highlights),marks.year && policy.layerYearLabel(highlights)].filter(Boolean).join("; ");
-        return `<button type="button" class="passage-word${marks.rank ? " reader-rank-mark" : ""}${marks.year ? " class-year-mark" : ""}${marks.list ? " is-common" : ""}"${rankStyle}${descriptions ? ` aria-description="${esc(descriptions)}"` : ""} data-reader-word="${esc(item.occurrence_id)}" aria-label="${esc(item.surface)}">${esc(part.text)}</button>`;
-      }).join("");
-      $("#passage-words").querySelectorAll("[data-reader-word]").forEach(button => button.addEventListener("click", () => {
-        const item = state.textAudit.find(row => row.occurrence_id === button.dataset.readerWord);
-        if (item) openOccurrence(item);
-      }));
-      wordPanel.highlight();
-      const bands = policy.rankBands.filter(band => highlights.rank === "all" || highlights.rank === band.value);
-      const countText = (count,active) => active ? ` · ${count} ${count===1 ? "word" : "words"}${count===0 ? " (no matches)" : ""}` : "";
-      const label=highlights.list==="cpb" ? "CPB100" : policy.layerListLabel(highlights);
-      const rankLabel=policy.rankOptions.find(x=>x.value===highlights.rank)?.label;
-      $("#reader-mark-summary").innerHTML = `<span class="applied-layer" data-applied-layer="rank"><b>Colours:</b> ${esc(rankLabel)}${countText(counts.rank,highlights.rank!=="off")}</span>`
-        + `<span class="applied-layer" data-applied-layer="list"><b>Underlines:</b> ${esc(label)}${countText(counts.list,highlights.list!=="none")}</span>`
-        + `<span class="applied-layer" data-applied-layer="year"><b>Boxes:</b> ${esc(policy.layerYearLabel(highlights))}${countText(counts.year,highlights.yearSource!=="none")}</span>`;
-      $("#reader-legend").innerHTML = (bands.length ? "<span>HK family ranks</span>" : "")
-        + bands.map(band => `<span style="background-color:${band.background};color:${band.foreground}">${band.label}</span>`).join("")
-        + (highlights.list!=="none" ? `<span class="is-common">${esc(label)} · dotted underline</span>` : "")
-        + (highlights.yearSource!=="none" ? `<span class="class-year-mark">${esc(policy.layerYearLabel(highlights))} · boxed</span>` : "");
+      const coverage=root.HKELE_COVERAGE_LISTS,counts={rank:0,list:0,year:0};renderedMarks=new Map();
+      $("#passage-words").innerHTML=segments(state.checkedText||"",state.textAudit).map(part=>{
+        if(!part.item)return esc(part.text);
+        const item=part.item,owner=item.status==="RESOLVED"&&item.owners.length===1&&!item.owners[0].blocked&&!item.owners[0].display_blocked?item.owners[0]:null,form=owner?.matched_form_evidence;
+        const marks=policy.multiMarks(highlights,{rank:owner?.current_hk_frequency_rank,cpb:state.cpbTokens.has(wordKey(item.surface)),awl:form?.awl,msvl:form?.msvl,usGrade:form?.external_level_reference,membership:Object.fromEntries(["90","95","98"].map(t=>[t,coverage.occurrenceInList(item,t)]))});
+        renderedMarks.set(item.occurrence_id,marks);
+        if(marks.rank)counts.rank++;if(marks.lists.length)counts.list++;if(marks.year)counts.year++;
+        const style=(marks.rank?`background-color:${marks.rank.background};color:${marks.rank.foreground};`:"")+(marks.lists.length?`--list-underline:${policy.underlineStyle(marks.lists)};`:"");
+        const description=[marks.rank&&`HK ranks ${marks.rank.label}`,...marks.lists.map(x=>x.label),marks.year&&`US grade reference: ${form.external_level_reference}`].filter(Boolean).join('; ');
+        return `<button type="button" class="passage-word${marks.rank?' reader-rank-mark':''}${marks.year?' class-year-mark':''}${marks.lists.length?' has-list-marks':''}" style="${style}" data-reader-word="${esc(item.occurrence_id)}" data-marked-lists="${esc(marks.lists.map(x=>x.value).join(' '))}" aria-description="${esc(description)}" aria-label="${esc(item.surface)}">${esc(part.text)}</button>`;
+      }).join('');
+      $("#passage-words").querySelectorAll('[data-reader-word]').forEach(button=>button.addEventListener('click',()=>{const item=state.textAudit.find(x=>x.occurrence_id===button.dataset.readerWord);if(item)openOccurrence(item);}));
+      wordPanel.highlight();updateWordMarks();
+      const bands=policy.rankBands.filter(x=>highlights.ranks.includes(x.value)),lists=policy.multiLists.filter(x=>highlights.lists.includes(x.value));
+      const label=highlights.grades.map(policy.gradeLabel).join(', ');
+      $("#reader-mark-summary").innerHTML=[['Colours',counts.rank,bands.length],['Underlines',counts.list,lists.length],['Boxes',counts.year,highlights.grades.length]].map(([title,count,active])=>`<span class="applied-layer"><b>${title}:</b> ${active?count+' words':'Off'}</span>`).join('');
+      $("#reader-legend").innerHTML=bands.map(x=>`<span style="background-color:${x.background};color:${x.foreground}">${x.label}</span>`).join('')+lists.map(x=>`<span class="list-legend" style="--list-colour:${x.colour}">${esc(x.short)}</span>`).join('')+(label?`<span class="class-year-mark">US: ${esc(label)}</span>`:'');
     }
     function hideResults() {
       $("#checked-workspace").hidden = true; $("#check-compose").hidden = false;
@@ -171,7 +156,7 @@
       if (reset) {
         resetLessonContext();
         $("#passage-coverage .comparison-help").open = false;
-        setHighlights(policy.layerDefaults, false);
+        setHighlights(policy.multiDefaults, false);
       }
       $("#check-compose").hidden=true; $("#checked-workspace").hidden=false;
       $("#check-message").textContent="";
@@ -196,29 +181,23 @@
           resizeEditor();
         }
       }).observe(composer);
-      $("#reader-hk").replaceChildren(...policy.rankOptions.map(({value,label}) => new Option(label,value)));
-      $("#reader-list-highlight").replaceChildren(...policy.layerListOptions.map(({value,label}) => new Option(label,value)));
-      const years = $("#reader-year-choice");
-      years.replaceChildren(new Option("No year marks", "none"));
-      for (const [label, choices] of [
-        ["US grade reference", Array.from({length:13},(_,i)=>[i ? "US · Grade " + i : "US · Kindergarten","us:"+i])]
+      for(const [key,id,options] of [
+        ['ranks','reader-hk',policy.rankBands.map(x=>({...x,colour:x.background}))],
+        ['lists','reader-list-highlight',policy.multiLists],
+        ['grades','reader-year-choice',Array.from({length:13},(_,i)=>({value:String(i),label:policy.gradeLabel(i)}))]
       ]) {
-        const group = document.createElement("optgroup");group.label=label;
-        group.append(...choices.map(([label,value])=>new Option(label,value)));years.append(group);
+        const host=$('#'+id),menu=host.querySelector('.highlight-options');
+        menu.innerHTML=(key==='ranks'?'<button type="button" data-select-all>All HK rank bands</button>':'')+options.map(x=>`<label><input type="checkbox" value="${esc(x.value)}">${x.colour?`<span aria-hidden="true" class="picker-swatch ${key==='lists'?'line-swatch':''}" style="--swatch:${x.colour}"></span>`:''}<span>${esc(x.label)}</span></label>`).join('')+'<button type="button" data-clear-selection>Clear selection</button>';
+        menu.addEventListener('change',event=>{if(event.target.type!=='checkbox')return;let selected=[...menu.querySelectorAll('input:checked')].map(x=>x.value);if(key==='lists'&&event.target.checked&&event.target.value.startsWith('outside:'))selected=selected.filter(x=>!x.startsWith('outside:')||x===event.target.value);setHighlights({...highlights,[key]:selected});});
+        menu.querySelector('[data-clear-selection]').addEventListener('click',()=>setHighlights({...highlights,[key]:[]}));
+        menu.querySelector('[data-select-all]')?.addEventListener('click',()=>setHighlights({...highlights,ranks:policy.rankBands.map(x=>x.value)}));
+        host.addEventListener('toggle',()=>{if(host.open)document.querySelectorAll('[data-highlight-picker]').forEach(x=>{if(x!==host)x.open=false;});});
+        host.addEventListener('keydown',event=>{if(event.key==='Escape'){event.stopPropagation();host.open=false;host.querySelector('summary').focus({preventScroll:true});}});
       }
-      years.addEventListener("change",()=>{
-        const [source,value]=years.value.split(":");
-        setHighlights({...highlights,yearSource:source,hkYear:source==="hk"?value:"",usGrade:source==="us"?value:"",yearMatch:source!=="none"&&highlights.yearSource===source?highlights.yearMatch:"only"});
-      });
-      $("#reader-hk").addEventListener("change",()=>setHighlights({...highlights,rank:$("#reader-hk").value}));
-      $("#reader-list-highlight").addEventListener("change",()=>{
-        const list=$("#reader-list-highlight").value;
-        setHighlights({...highlights,list,...(list==="outside"?{outsideTarget:state.coverageTarget}:{})});
-      });
-      document.querySelectorAll("input[name=year-match]").forEach(input=>input.addEventListener("change",()=>setHighlights({...highlights,yearMatch:input.value})));
-      $("#reader-plain").addEventListener("click",()=>setHighlights(policy.layerPlain));
-      $("#reader-defaults").addEventListener("click",()=>setHighlights(policy.layerDefaults));
-      setHighlights(policy.layerDefaults,false);
+      document.addEventListener('click',event=>document.querySelectorAll('[data-highlight-picker][open]').forEach(x=>{if(!x.contains(event.target))x.open=false;}));
+      $("#reader-plain").addEventListener("click",()=>setHighlights(policy.multiPlain));
+      $("#reader-defaults").addEventListener("click",()=>setHighlights(policy.multiDefaults));
+      setHighlights(policy.multiDefaults,false);
     }
     function resetLessonContext() {
       wordPanel.clear();

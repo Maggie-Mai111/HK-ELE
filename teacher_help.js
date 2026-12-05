@@ -17,7 +17,7 @@
 
   function illustration(step) {
     const image = step.image;
-    const imageUrl = esc(image.file + "?v=165");
+    const imageUrl = esc(image.file + "?v=167");
     const boxes = image.markers.map(({left, top, width, height, badge}, index) =>
       `<span class="help-marker" data-badge="${esc(badge)}" style="--left:${left}%;--top:${top}%;--width:${width}%;--height:${height}%" aria-hidden="true"><span>${marker(index)}</span></span>`).join("");
     const callouts = step.callouts.map(([label, body, bullets, closing], index) => {
@@ -63,6 +63,7 @@
       `<button type="button" data-visual-step="${index}"${index === currentStep ? ' aria-current="step"' : ''}><span>${index + 1}</span>${esc(item.label)}</button>`).join("")}</nav>
     <section class="help-visual-stage" aria-labelledby="help-visual-step-title">
       <h3 id="help-visual-step-title" tabindex="-1">${esc(step.title)}</h3>
+      ${step.intro ? `<p class="help-step-intro">${formatCopy(step.intro)}</p>` : ""}
       ${illustration(step)}
       ${step.supplement ? `<h4>${esc(step.supplement.title)}</h4>${illustration(step.supplement)}` : ""}
       ${step.example ? `<details class="help-visual-example">

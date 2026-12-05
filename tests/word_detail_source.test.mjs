@@ -6,7 +6,7 @@ import test from 'node:test';
 const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 // Run the actual word-card event bindings, including form-table Add buttons.
 const start = app.indexOf('    window.dispatchEvent(new CustomEvent("hkele-word-feedback-context"');
-const end = app.indexOf('    [["hk", "#form-filter-hk"]', start);
+const end = app.indexOf('    [["external", "#form-filter-external"]', start);
 assert.ok(start >= 0 && end > start);
 
 test('word-card Add keeps its concrete form and actual entry source after changing forms', () => {

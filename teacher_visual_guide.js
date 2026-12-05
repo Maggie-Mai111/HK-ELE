@@ -112,7 +112,7 @@ globalThis.HKELE_VISUAL_GUIDE = {
         "callouts": [
           [
             "Read the family and list badges",
-            "The results for **stressed** belong to the **stress** family. A **Word family** groups related word forms.\nThe **HK-ELE lists** were built from four Hong Kong text collections. **90%, 95% and 98%** are their coverage targets. A badge shows which list includes this family. **Full database** means the family is outside the three lists."
+            "The results for **stressed** belong to the **stress** family. A **Word family** groups related word forms.\nA **95% badge** means this family is on the **HK-ELE 95% list**. This list was built to cover at least **95 out of every 100 words** in each of four Hong Kong text collections, counting repeated words."
           ],
           [
             "Open stressed",
@@ -128,7 +128,7 @@ globalThis.HKELE_VISUAL_GUIDE = {
           ],
           [
             "Read the family ranks",
-            "Ranks describe the whole family. **Overall rank** uses British, American and Hong Kong sources; **HK rank / band** uses Hong Kong sources. Lower ranks mean more frequent families. **HK Top 1,000** means the family is among the top 1,000 in those Hong Kong sources."
+            "Ranks describe the whole family. **Overall rank** uses British, American and Hong Kong sources; **HK rank / band** uses Hong Kong sources. Smaller rank numbers mean more frequent word families. **HK Top 1,000** means the family is among the top 1,000 in those Hong Kong sources."
           ]
         ],
         "image": {
@@ -206,15 +206,15 @@ globalThis.HKELE_VISUAL_GUIDE = {
         "callouts": [
           [
             "Word family and HK-ELE lists",
-            "Read the family name under **Word family**. The **HK-ELE lists** badges show which lists include the family; for example, **95%** marks membership of the **HK-ELE 95% list**."
+            "Read the family name under **Word family** and its list badges under **HK-ELE lists**."
           ],
           [
             "Frequency",
-            "**Overall family rank** and **HK family rank / band** show the family ranks introduced in the previous step. Lower ranks mean more frequent families."
+            "**Overall family rank** combines British, American and Hong Kong sources. **HK family rank / band** uses Hong Kong sources. Both describe the whole family."
           ],
           [
             "Grade and word lists",
-            "**US grade reference**: the expected learning grade in US schools, based on first-language English vocabulary research.\n**Academic Word List (AWL)**: 570 word families frequent across academic texts, excluding West’s 2,000-word General Service List.\n**Middle School Vocabulary List (MSVL)**: five subject-specific vocabulary lists based on US Grades 6–8 textbooks. Coloured labels identify the lists."
+            "**US grade reference**: the expected learning grade in US schools, based on first-language English vocabulary research.\n**Academic Word List (AWL)**: word families frequent across academic texts. **Listed** means the word belongs to this list.\n**Middle School Vocabulary List (MSVL)**: five subject-specific lists based on US Grades 6–8 textbooks. Coloured labels identify the lists."
           ],
           [
             "Word parts",
@@ -459,95 +459,134 @@ globalThis.HKELE_VISUAL_GUIDE = {
       },
       {
         "label": "Understand highlights",
-        "title": "Read three kinds of marks",
-        "layout": "below",
-        "alt": "Frequency, word-list and year choices apply immediately to the marked passage.",
+        "title": "Choose and read highlights",
+        "layout": "portrait",
+        "alt": "The Word lists menu is open, with CPB100 and AWL checked.",
         "image": {
-          "file": "images/quick-guide/check-text.png",
-          "width": 1305,
-          "height": 410,
+          "file": "images/quick-guide/check-list-choices.png",
+          "width": 415,
+          "height": 433,
           "markers": [
             {
-              "left": 3.292624521072797,
-              "top": 30.106707317073173,
-              "width": 30.34602490421456,
-              "height": 15.975609756097562,
-              "badge": "above-end"
-            },
-            {
-              "left": 34.8647030651341,
-              "top": 30.106707317073173,
-              "width": 30.34602490421456,
-              "height": 15.975609756097562,
-              "badge": "above-end"
-            },
-            {
-              "left": 66.4367816091954,
-              "top": 30.106707317073173,
-              "width": 30.34722222222222,
-              "height": 15.975609756097562,
+              "left": 1.4420180722891565,
+              "top": 18.1834584295612,
+              "width": 97.35316265060241,
+              "height": 79.44572748267899,
               "badge": "above-end"
             }
           ]
         },
         "callouts": [
           [
-            "Frequency colours",
-            "Choose an **HK family ranks** group for background colours. Lower ranks mean more frequent word families."
-          ],
-          [
-            "Word-list underlines",
-            "Choose a **Word list** to underline its words. The default **100 Children’s Picture Book sight words (CPB100)** marks common words from children’s picture books.\n**Word list** also offers **HK-ELE 90% list**, **HK-ELE 95% list**, **HK-ELE 98% list**, **Academic Word List (AWL)** and **Middle School Vocabulary List (MSVL)**. Choosing a different list replaces the previous list’s underlines."
-          ],
-          [
-            "Year boxes",
-            "Open **Year reference** and choose a **US grade reference**. The next step shows how to select a grade and range."
+            "Choose word lists",
+            "Open **Word lists**, keep **100 Children’s Picture Book sight words (CPB100)** selected and tick **Academic Word List (AWL)**. Changes appear immediately; click outside the menu to close it. CPB100 contains common words from children’s picture books."
           ]
         ],
-        "tools": null,
-        "decision": "Each choice updates the passage immediately. **Currently shown** lists the applied settings and word counts; repeated words count each time.",
+        "tools": "Also available: **HK-ELE 90% list**, **HK-ELE 95% list**, **HK-ELE 98% list** and **Middle School Vocabulary List (MSVL)**.",
+        "decision": "The **HK-ELE 95% list** was built to cover at least **95 out of every 100 words** in each of four Hong Kong text collections, counting repeated words.",
+        "supplement": {
+          "title": "Read the marks in your passage",
+          "layout": "below",
+          "alt": "Checkboxes select independent frequency colours, word-list underlines and US grade boxes.",
+          "image": {
+            "file": "images/quick-guide/check-text.png",
+            "width": 1299,
+            "height": 425,
+            "markers": [
+              {
+                "left": 2.7689568899153194,
+                "top": 35.86764705882353,
+                "width": 31.102049653579677,
+                "height": 12.305147058823529,
+                "badge": "above-end"
+              },
+              {
+                "left": 34.486864896073904,
+                "top": 35.86764705882353,
+                "width": 31.102049653579677,
+                "height": 12.305147058823529,
+                "badge": "above-end"
+              },
+              {
+                "left": 66.20477290223249,
+                "top": 35.86764705882353,
+                "width": 31.103252501924555,
+                "height": 12.305147058823529,
+                "badge": "above-end"
+              }
+            ]
+          },
+          "callouts": [
+            [
+              "Frequency colours",
+              "The **HK family ranks** key identifies each background colour. Smaller rank numbers mean more frequent word families."
+            ],
+            [
+              "Word-list underlines",
+              "Purple marks **CPB100**; orange marks **AWL**. Words on several selected lists have an underline divided into those colours. Click a word to read its matching list names."
+            ],
+            [
+              "Grade boxes",
+              "**US grade reference** adds brown boxes independently of colours and underlines. The next step shows an example."
+            ]
+          ]
+        },
         "more": {
           "title": "Clear marks or edit your text",
-          "body": "To turn off one kind of mark, choose **No HK rank colour**, **No word-list marks** or **No year marks**.\n**Plain text** removes all marks. **Restore defaults** restores rank colours and CPB100 underlines, with no year boxes.\nOn the results page, **Edit text** is above the passage. Use it to change your text, then choose **Check text** again."
+          "body": "**Clear selection** removes one kind of mark. **Plain text** removes all marks. **Restore defaults** restores all rank colours and CPB100 underlines, with no grade boxes.\nChoose **Edit text** above the passage to make changes, then **Check text** again."
         }
       },
       {
-        "title": "Use the US grade reference",
-        "layout": "below",
-        "alt": "US Grade 3 only and or later controls, with students boxed for Grade 3 only.",
+        "label": "Highlight by grade",
+        "title": "Choose US grade references",
+        "layout": "portrait",
+        "alt": "The US grade reference checkbox menu, with Grade 3 and Grade 6 selected.",
         "image": {
-          "file": "images/quick-guide/check-year-us.png",
-          "width": 1271,
-          "height": 351,
+          "file": "images/quick-guide/check-grade-choices.png",
+          "width": 415,
+          "height": 433,
           "markers": [
             {
-              "left": 66.87647521636507,
-              "top": 27.475071225071225,
-              "width": 31.15902832415421,
-              "height": 10.3988603988604,
-              "badge": "above-end"
-            },
-            {
-              "left": 4.951809598741148,
-              "top": 86.30698005698005,
-              "width": 5.025570416994492,
-              "height": 9.686609686609685,
+              "left": 1.2048192771084338,
+              "top": 18.1834584295612,
+              "width": 97.35692771084338,
+              "height": 79.44572748267899,
               "badge": "above-end"
             }
           ]
         },
         "callouts": [
           [
-            "Choose a grade",
-            "Open **Year reference** and choose **US · Grade 3**. **Grade 3 only** marks records for Grade 3 and ranges containing it, such as **Grades 2–3**. Choose **Grade 3 or later** to include higher grades too."
-          ],
-          [
-            "Read the result",
-            "**Students** is boxed because its US grade reference includes Grade 3. Colours and word-list underlines can stay on."
+            "Choose grades",
+            "Open **US grade reference** and tick **Grade 3** and **Grade 6**. Each selection updates the passage. Click outside the menu to close it."
           ]
         ],
-        "tools": "Missing grade records stay unboxed. These records do not tell you which words your pupils know. Click **stressed** to open the word card shown next.",
-        "label": "Highlight by grade"
+        "supplement": {
+          "title": "Read the grade boxes",
+          "layout": "below",
+          "alt": "Grade 3 and Grade 6 selected together, with matching words boxed in the passage.",
+          "image": {
+            "file": "images/quick-guide/check-year-us.png",
+            "width": 1299,
+            "height": 425,
+            "markers": [
+              {
+                "left": 1.7681870669745958,
+                "top": 76.87867647058823,
+                "width": 67.53512317167052,
+                "height": 9.88235294117647,
+                "badge": "above-end"
+              }
+            ]
+          },
+          "callouts": [
+            [
+              "Read the result",
+              "**Students**, **stressed** and **corridor** are boxed. A range such as **Grades 2–3** matches either Grade 2 or Grade 3; each word receives one box even if both are selected."
+            ]
+          ],
+          "tools": "Words without a matching grade record stay unboxed. These references do not show which words your pupils know."
+        }
       },
       {
         "label": "Read the word card",
@@ -564,7 +603,7 @@ globalThis.HKELE_VISUAL_GUIDE = {
           ],
           [
             "Read the grade and rank",
-            "**Grade 6** is stressed’s expected learning grade in US schools. **HK family rank 933** describes the whole stress family. Lower ranks mean more frequent families."
+            "**Grade 6** is stressed’s expected learning grade in US schools. **HK family rank 933** describes the whole stress family. Smaller rank numbers mean more frequent word families."
           ],
           [
             "Read the word lists",
@@ -581,71 +620,72 @@ globalThis.HKELE_VISUAL_GUIDE = {
         ],
         "image": {
           "file": "images/quick-guide/word-card.png",
-          "width": 515,
-          "height": 722,
+          "width": 509,
+          "height": 796,
           "markers": [
             {
-              "left": 4.739077669902913,
-              "top": 21.65858725761773,
-              "width": 90.60679611650485,
-              "height": 9.171572022160666,
+              "left": 4.402013752455796,
+              "top": 20.27324120603015,
+              "width": 91.2819253438114,
+              "height": 8.06768216080402,
               "badge": "above-end"
             },
             {
-              "left": 4.739077669902913,
-              "top": 31.1071675900277,
-              "width": 90.60679611650485,
-              "height": 6.323580332409973,
+              "left": 4.402013752455796,
+              "top": 37.66096105527638,
+              "width": 91.2819253438114,
+              "height": 5.484453517587939,
               "badge": "above-end"
             },
             {
-              "left": 4.739077669902913,
-              "top": 43.150536703601105,
-              "width": 90.60679611650485,
-              "height": 7.548476454293629,
+              "left": 4.402013752455796,
+              "top": 48.58472047738693,
+              "width": 91.2819253438114,
+              "height": 6.595477386934673,
               "badge": "above-end"
             },
             {
-              "left": 4.739077669902913,
-              "top": 56.14179362880887,
-              "width": 90.60679611650485,
-              "height": 15.447541551246537,
+              "left": 4.402013752455796,
+              "top": 60.36824748743719,
+              "width": 91.2819253438114,
+              "height": 13.760207286432161,
               "badge": "above-end"
             },
             {
-              "left": 4.739077669902913,
-              "top": 77.03211565096953,
-              "width": 90.60679611650485,
-              "height": 7.6220567867036015,
+              "left": 4.402013752455796,
+              "top": 79.31650439698493,
+              "width": 91.2819253438114,
+              "height": 6.662217336683416,
               "badge": "above-end"
             },
             {
-              "left": 4.739077669902913,
-              "top": 85.20818905817174,
-              "width": 90.60679611650485,
-              "height": 13.573407202216067,
+              "left": 4.402013752455796,
+              "top": 86.73249057788944,
+              "width": 91.2819253438114,
+              "height": 12.060301507537687,
               "badge": "above-end"
             }
           ]
         },
-        "layout": "portrait"
+        "layout": "portrait",
+        "intro": "Click a word in the passage, such as **stressed**, to open its word card."
       },
       {
         "label": "Explore word forms",
         "title": "Compare word forms in the stress family",
-        "alt": "The word forms table with Filter forms, expanded record filters, the stressful link and its Add button marked.",
+        "alt": "Always-visible US grade and AWL/MSVL filters above the word forms table.",
         "callouts": [
+          [
+            "Open a related word form",
+            "Choose **stressful** for its own details. **Selected word** identifies the open card."
+          ],
           [
             "Find a word form",
             "Type part of a word in **Filter forms**. **Reset all** clears the filters and shows all word forms."
           ],
           [
             "Filter by a record",
-            "Open **Filter word forms**. Choose **HK frequency band**, **US grade reference** or **AWL / MSVL / subject**."
-          ],
-          [
-            "Open a related word form",
-            "Choose **stressful** for its own details. **Selected word** identifies the open card."
+            "Use **US grade reference** or **AWL / MSVL** above the table. Choices within a filter match any selected option; using both filters requires both to match."
           ],
           [
             "Keep a word",
@@ -654,79 +694,68 @@ globalThis.HKELE_VISUAL_GUIDE = {
         ],
         "image": {
           "file": "images/quick-guide/word-family.png",
-          "width": 1290,
-          "height": 1117,
+          "width": 1284,
+          "height": 979,
           "markers": [
             {
-              "left": 73.48473837209303,
-              "top": 4.00626678603402,
-              "width": 24.5796996124031,
-              "height": 5.945053715308863,
+              "left": 2.2914232866043616,
+              "top": 94.95658835546476,
+              "width": 5.16817562305296,
+              "height": 3.268641470888662,
               "badge": "above-end"
             },
             {
-              "left": 2.0130813953488373,
-              "top": 12.378301253357208,
-              "width": 96.05135658914729,
-              "height": 22.12958818263205,
+              "left": 73.28295366043614,
+              "top": 4.590143003064352,
+              "width": 25.317610981308412,
+              "height": 7.600229826353422,
               "badge": "above-end"
             },
             {
-              "left": 2.8234011627906974,
-              "top": 95.92099373321396,
-              "width": 4.523982558139535,
-              "height": 2.1486123545210387,
+              "left": 1.4773169781931466,
+              "top": 13.938010725229827,
+              "width": 97.12324766355141,
+              "height": 11.765832482124615,
               "badge": "above-end"
             },
             {
-              "left": 90.92054263565892,
-              "top": 95.74194270367055,
-              "width": 5.480862403100775,
-              "height": 2.5067144136078783,
+              "left": 90.80023364485982,
+              "top": 94.75229826353421,
+              "width": 6.1295268691588785,
+              "height": 3.6772216547497445,
               "badge": "above-end"
             }
           ]
         },
         "example": {
-          "toggle": "See how word forms are grouped",
-          "title": "Sources and word form groups",
+          "toggle": "See textbook examples and word-form groups",
+          "title": "Textbook context and word form groups",
           "image": {
             "file": "images/quick-guide/check-word-form-groups.png",
-            "width": 1305,
-            "height": 731,
+            "width": 1299,
+            "height": 664,
             "markers": [
               {
-                "left": 0.9937739463601534,
-                "top": 5.561730506155951,
-                "width": 98.08908045977012,
-                "height": 33.87482900136799,
+                "left": 0.45948806774441875,
+                "top": 6.12292921686747,
+                "width": 99.15800615858352,
+                "height": 30.600527108433734,
                 "badge": "above-end"
               },
               {
-                "left": 1.0704022988505746,
-                "top": 52.43245554035568,
-                "width": 97.93582375478927,
-                "height": 6.019151846785226,
-                "badge": "above-end"
-              },
-              {
-                "left": 1.989942528735632,
-                "top": 85.07395690834473,
-                "width": 96.09674329501917,
-                "height": 13.21391928864569,
+                "left": 1.4602578906851424,
+                "top": 82.92780496987952,
+                "width": 97.15646651270208,
+                "height": 15.75207078313253,
                 "badge": "above-end"
               }
             ]
           },
-          "alt": "Textbook source references, shared family information, and two groups of word forms.",
+          "alt": "A verified original sentence for the selected word and the two word-form groups.",
           "callouts": [
             [
               "Textbook examples",
-              "Open **Textbook examples** for the selected word’s available textbook sources. The year belongs to the cited textbook, not a recommended learning year."
-            ],
-            [
-              "Read family information",
-              "**About this word family** shows information about the whole family, including its frequency ranks."
+              "Read the original sentence with the selected word in bold. The citation identifies its source; **Show more examples** opens any additional sentences."
             ],
             [
               "Read the groups",
@@ -736,7 +765,8 @@ globalThis.HKELE_VISUAL_GUIDE = {
           "layout": "below"
         },
         "layout": "below",
-        "tools": "Open **Textbook examples** in a word’s full details to see sources from the materials collected for this project."
+        "tools": null,
+        "intro": "Choose **Full details →** in the word card to explore its family’s word forms."
       },
       {
         "label": "Compare word lists",
@@ -753,33 +783,33 @@ globalThis.HKELE_VISUAL_GUIDE = {
           ],
           [
             "Check words outside the list",
-            "Choose **Highlight 2 words outside this list** to underline **invigilator** and **envelope**; other colours and boxes stay on.\nCheck whether pupils know these words and need them to understand the passage. Explain them if needed."
+            "Choose **Highlight 2 words outside this list** to underline **invigilator** and **envelope**. Other selected marks stay on.\nCheck whether pupils know these words and need them to understand the passage. Explain them if needed."
           ]
         ],
         "image": {
           "file": "images/quick-guide/coverage.png",
-          "width": 1305,
-          "height": 218,
+          "width": 779,
+          "height": 222,
           "markers": [
             {
-              "left": 2.296455938697318,
-              "top": 32.94868119266055,
-              "width": 10.490900383141764,
-              "height": 16.51376146788991,
+              "left": 2.9484916559691916,
+              "top": 32.12978603603604,
+              "width": 18.601572528883185,
+              "height": 19.81981981981982,
               "badge": "above-end"
             },
             {
-              "left": 14.319923371647509,
-              "top": 36.77608944954128,
-              "width": 17.544300766283524,
-              "height": 8.85177752293578,
+              "left": 23.090500641848525,
+              "top": 35.88823198198198,
+              "width": 30.4176026957638,
+              "height": 12.29588963963964,
               "badge": "above-end"
             },
             {
-              "left": 2.296455938697318,
-              "top": 54.96702981651376,
-              "width": 18.29741379310345,
-              "height": 16.356077981651378,
+              "left": 2.9484916559691916,
+              "top": 53.75140765765766,
+              "width": 31.67923620025674,
+              "height": 19.66497747747748,
               "badge": "above-end"
             }
           ]

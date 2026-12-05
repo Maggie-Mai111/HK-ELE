@@ -86,7 +86,31 @@
     const year = settings.yearSource !== "none" && marks({rank:"off",list:"none",cpb:false,...layerYearSettings(settings)},facts).list;
     return {rank:listMarks.rank,list:settings.list === "cpb" ? Boolean(facts.cpb) : listMarks.list,year};
   }
-  const policy = Object.freeze({layerDefaults, layerPlain, layerListOptions, layerMarks, layerYearLabel, layerListLabel, defaults, plain, rankBands, listOptions, rankOptions, classYears, classYearAction, cpbLabel, listForCoverage, listLabel, markLabel, marks, comparison, includesUsGrade});
+  const multiLists = Object.freeze([
+    {value:"cpb",label:cpbLabel,short:"CPB100",colour:"#6d3294"},
+    {value:"90",label:"HK-ELE 90% list",short:"HK-ELE 90%",colour:"#176b42"},
+    {value:"95",label:"HK-ELE 95% list",short:"HK-ELE 95%",colour:"#146a9c"},
+    {value:"98",label:"HK-ELE 98% list",short:"HK-ELE 98%",colour:"#993b62"},
+    {value:"awl",label:"Academic Word List (AWL)",short:"AWL",colour:"#a24c00"},
+    {value:"msvl",label:"Middle School Vocabulary List (MSVL)",short:"MSVL",colour:"#006d70"},
+    ...["90","95","98"].map(value=>({value:"outside:"+value,label:"Outside HK-ELE "+value+"% list",short:"Outside HK-ELE "+value+"%",colour:"#343434"})),
+  ]);
+  const multiDefaults=Object.freeze({ranks:rankBands.map(x=>x.value),lists:["cpb"],grades:[]});
+  const multiPlain=Object.freeze({ranks:[],lists:[],grades:[]});
+  const gradeLabel=n=>Number(n)===0?"Kindergarten":"Grade "+n;
+  function multiMarks(settings,facts) {
+    const rank=rankBands.find(b=>settings.ranks.includes(b.value)&&Number.isInteger(facts.rank)&&facts.rank>=b.start&&facts.rank<=b.end)||null;
+    const lists=multiLists.filter(x=>settings.lists.includes(x.value)&&(
+      x.value==="cpb"?Boolean(facts.cpb):x.value==="awl"?facts.awl===true||facts.awl===1:
+      x.value==="msvl"?subjectRecorded(facts.msvl):x.value.startsWith("outside:")?!facts.membership?.[x.value.split(":")[1]]:Boolean(facts.membership?.[x.value])));
+    const year=settings.grades.some(g=>includesUsGrade(facts.usGrade,g));
+    return {rank,lists,year};
+  }
+  function underlineStyle(lists) {
+    if(!lists.length)return "";
+    return "linear-gradient(to right,"+lists.map((x,i)=>x.colour+" "+(100*i/lists.length)+"% "+(100*(i+1)/lists.length)+"%").join(",")+")";
+  }
+  const policy = Object.freeze({multiLists,multiDefaults,multiPlain,multiMarks,underlineStyle,gradeLabel,layerDefaults, layerPlain, layerListOptions, layerMarks, layerYearLabel, layerListLabel, defaults, plain, rankBands, listOptions, rankOptions, classYears, classYearAction, cpbLabel, listForCoverage, listLabel, markLabel, marks, comparison, includesUsGrade});
   if (typeof module !== "undefined" && module.exports) module.exports = policy;
   else root.HKELE_READER_POLICY = policy;
 })(globalThis);

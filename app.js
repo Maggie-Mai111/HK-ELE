@@ -52,7 +52,7 @@
   const statusLabel = value => value === "Candidate" || value === "Core list" || value === "HK-ELE Word List" ? "HK-ELE Word List" : "Full database";
   function familyListBadges(family, caption = false) {
     const lists = globalThis.HKELE_COVERAGE_LISTS.familyMemberships(family);
-    if (!lists.length) return '<span class="set-pill other">Full database</span>';
+    if (!lists.length) return '<span class="set-pill other">Outside HK-ELE lists</span>';
     return `<span class="core-list-badges">${caption ? "<small>HK-ELE lists</small>" : ""}${lists.map(target =>
       `<span class="set-pill core" title="${esc(globalThis.HKELE_COVERAGE_LISTS.labels[target])}">${target}%<span class="core-list-badge-caption"> list</span></span>`
     ).join("")}</span>`;
@@ -570,18 +570,26 @@
   }
   function filterSummary(selected) {
     if (!selected.size) return "All";
-    if (selected.size === 1) return [...selected][0];
+    if (selected.size === 1) { const v=[...selected][0]; return v === "MSVL" ? "MSVL — Any subject" : MSVL_ORDER.includes(v) ? "MSVL — " + v : v; }
     return `${selected.size} selected`;
   }
   function multiFilterMarkup(id, label, options, selected) {
-    const choices = distinct(options);
-    return `<details class="multi-filter" data-filter-details="${esc(id)}"><summary><span>${esc(label)}</span><strong>${esc(filterSummary(selected))}</strong></summary><div class="multi-filter-menu">${choices.map(value => `<label><input type="checkbox" value="${esc(value)}" ${selected.has(value) ? "checked" : ""}> <span>${esc(value)}</span></label>`).join("")}</div></details>`;
+    const choices = id === "academic" ? [...new Set(options)] : distinct(options);
+    const optionLabel=value=>id === "academic" ? value === "MSVL" ? "MSVL — Any subject" : MSVL_ORDER.includes(value) ? "MSVL — " + value : value : value;
+    return `<details class="multi-filter" data-filter-details="${esc(id)}"><summary><span>${esc(label)}</span><strong>${esc(filterSummary(selected))}</strong></summary><div class="multi-filter-menu">${choices.map(value => `<label><input type="checkbox" value="${esc(value)}" ${selected.has(value) ? "checked" : ""}> <span>${esc(optionLabel(value))}</span></label>`).join("")}</div></details>`;
   }
   function bindMultiFilter(host, selected, onChange) {
     host.querySelectorAll('input[type="checkbox"]').forEach(box => box.addEventListener("change", () => {
+      const hostId = host.id, value = box.value;
+      const scrollTop = host.querySelector('.multi-filter-menu')?.scrollTop || 0;
       if (box.checked) selected.add(box.value); else selected.delete(box.value);
       const summary = host.querySelector("summary strong"); if (summary) summary.textContent = filterSummary(selected);
       onChange();
+      const updated = document.getElementById(hostId);
+      const replacement = [...(updated?.querySelectorAll('input[type="checkbox"]') || [])].find(input => input.value === value);
+      replacement?.focus({preventScroll:true});
+      const menu = updated?.querySelector('.multi-filter-menu');
+      if (menu) menu.scrollTop = scrollTop;
     }));
   }
   function academicTags(form, family) {
@@ -646,7 +654,7 @@
     return `<details class="form-tier form-tier-${definition.key}" ${open ? "open" : ""}><summary><span><strong>${esc(definition.label)}</strong></span><span class="tier-count">${visibleForms.length.toLocaleString()} shown of ${total.toLocaleString()}</span></summary><div class="form-table-shell" tabindex="0" aria-label="Complete word form information"><table class="form-detail-table"><colgroup>${[15,12,9,16,10,17,7,7,7].map(width=>`<col style="width:${width}%">`).join("")}</colgroup><thead><tr><th scope="col" class="sticky-word">Word</th><th scope="col">US grade reference</th><th scope="col">Academic Word List (AWL)</th><th scope="col">Middle School Vocabulary List (MSVL)</th><th scope="col">Greek/Latin root</th><th scope="col">Root meaning</th><th scope="col">Prefix</th><th scope="col">Suffix</th><th scope="col">Add</th></tr></thead><tbody>${rows || '<tr><td colspan="9" class="tier-empty">No word forms match these filters.</td></tr>'}</tbody></table></div></details>`;
   }
   function formPassesFilters(form, family) {
-    if (!selectedMatches(family.current_hk_frequency_band, state.formFilters.hk)) return false;
+    
     if (!selectedMatches(form.external_level_reference, state.formFilters.external)) return false;
     return selectedAcademicMatches(form, family, state.formFilters.academic);
   }
@@ -663,8 +671,8 @@
     const formFilterOptions = {
       hk: [family.current_hk_frequency_band || "No record"],
       first: [...distinct(detail.forms.map(form => form.first_seen_hk_textbooks)), ...(detail.forms.some(form => blank(form.first_seen_hk_textbooks)) ? ["No record"] : [])],
-      external: [...distinct(detail.forms.map(form => form.external_level_reference)), ...(detail.forms.some(form => blank(form.external_level_reference)) ? ["No record"] : [])],
-      academic: ["AWL", "MSVL", ...MSVL_ORDER, "No record"],
+      external: distinct(detail.forms.map(form => form.external_level_reference)),
+      academic: ["AWL", "MSVL", ...MSVL_ORDER],
     };
     const fromPassage = state.wordReturn?.view === "check";
     const actions = `<div class="word-card-actions"><div class="word-action-buttons"><button class="primary selected-add" data-add-selected>Add to selected words</button><div class="feedback-word-actions"><button type="button" data-feedback-kind="rating" data-feedback-word="true">Rate this word</button><button type="button" data-feedback-kind="report" data-feedback-word="true">Report a problem</button></div></div></div>`;
@@ -690,19 +698,7 @@
           <section class="word-evidence-group word-family-frequency" aria-labelledby="word-frequency-title"><h2 id="word-frequency-title">Family frequency</h2><div class="evidence-grid">
             ${evidenceItem("Overall family rank", overallBadge)}
             ${evidenceItem("HK family rank / band", hkBadge)}
-          </div></section>
-        </div>
-      </article>
-      <div data-textbook-examples></div><div data-word-origins></div><div data-lexical-uses></div>
-      <details class="family-summary workspace-disclosure"><summary>About this word family <span>Frequency and word lists</span></summary>
-        <div class="family-summary-head"><div><p class="eyebrow">Family summary</p><h2>${esc(family.display_family)}</h2></div>${familyListBadges(family, true)}</div>
-        <div class="evidence-grid summary-grid">
-          ${evidenceItem("Overall family rank", overallBadge)}
-          ${evidenceItem("HK family rank / band", hkBadge)}
-          ${evidenceItem("Academic Word List (AWL)", badge(hasAwl(null, family) ? "Listed" : null, "subject"))}
-          ${evidenceItem("Middle School Vocabulary List (MSVL)", chips(msvlSubjects(family.msvl), "subject"))}
-        </div>
-        <details class="level-note"><summary>Frequency and sources</summary>
+          </div>        <details class="level-note"><summary>Frequency details</summary>
           <p>Counts show how often this word family occurs in each source. The combined frequency score determines the overall rank. The General frequency value uses the Zipf scale, where higher values mean more frequent use.</p>
           <div class="evidence-grid summary-grid">
             ${evidenceItem("Combined frequency score", shown(blank(family.overall_frequency_value) ? null : Number(family.overall_frequency_value).toFixed(3)))}
@@ -713,18 +709,19 @@
             ${evidenceItem("Occurrences in NOW-HK news", integer(family.now_hk_tokens))}
           </div>
 
-        </details>
-      </details>
+        </details></section>
+        </div>
+      </article>
+      <div data-textbook-examples></div><div data-word-origins></div><div data-lexical-uses></div>
       <section class="family-forms">
         <div class="form-table-heading"><div><p class="eyebrow">Word family</p><h2>Explore word forms</h2><span class="shown-count">Showing ${forms.length.toLocaleString()} of ${detail.forms.length.toLocaleString()} forms</span></div>
         <div class="form-table-controls"><label>Filter forms<input id="form-filter" value="${esc(state.formFilter)}" placeholder="Type part of a word"></label><button id="clear-form-filter">Reset all</button></div></div>
-        <details class="workspace-disclosure" ${Object.values(state.formFilters).some(values => values.size) ? "open" : ""}><summary>Filter word forms</summary><div class="form-evidence-filters" aria-label="Filter word information">
-          <div id="form-filter-hk">${multiFilterMarkup("hk", "HK frequency band", formFilterOptions.hk, state.formFilters.hk)}</div>
+        <section class="form-filter-bar" aria-label="Filter word forms"><h3>Filter word forms</h3><div class="form-evidence-filters" aria-label="Filter word information">
           <div id="form-filter-external">${multiFilterMarkup("external", "US grade reference", formFilterOptions.external, state.formFilters.external)}</div>
-          <div id="form-filter-academic">${multiFilterMarkup("academic", "AWL / MSVL / subject", formFilterOptions.academic, state.formFilters.academic)}</div>
+          <div id="form-filter-academic">${multiFilterMarkup("academic", "AWL / MSVL", formFilterOptions.academic, state.formFilters.academic)}</div>
         </div>
-        </details><div class="form-tiers">${tierTables}</div>
-        <details class="level-note"><summary>How to read the word information</summary><p>US grade references and AWL / MSVL records apply to the selected word form.</p><p>A dash means no recorded value. <button type="button" data-teacher-help="columns">About these columns</button></p></details>
+        </section><div class="form-tiers">${tierTables}</div>
+        <details class="level-note"><summary>How to read the word information</summary><p>US grade references and AWL / MSVL records apply to the selected word form.</p><p>The Academic Word List (AWL) contains 570 word families frequent across academic texts, excluding West’s 2,000-word General Service List.</p><p>A dash means no recorded value. <button type="button" data-teacher-help="columns">About these columns</button></p></details>
       </section>`;
     globalThis.HKELE_TEXTBOOK_EXAMPLES.mount($("[data-textbook-examples]"), family.baseword_key, selected?.normalized_form || state.selectedForm);
     void globalThis.HKELE_LEXICAL_USES?.mount($("[data-lexical-uses]"), selected?.normalized_form || state.selectedForm, family.baseword_key);
@@ -747,7 +744,7 @@
       window.scrollTo({top:0, behavior:"instant"});
     }));
     $$('[data-add-form]').forEach(button => button.addEventListener("click", () => addToList(family, detail.forms.find(form => form.form_key === button.dataset.addForm)?.form || family.display_family, sourceLabel)));
-    [["hk", "#form-filter-hk"], ["external", "#form-filter-external"], ["academic", "#form-filter-academic"]].forEach(([key, selector]) => {
+    [["external", "#form-filter-external"], ["academic", "#form-filter-academic"]].forEach(([key, selector]) => {
       bindMultiFilter($(selector), state.formFilters[key], () => renderWord(key));
     });
     if (openFilter) $(`[data-filter-details="${openFilter}"]`)?.setAttribute("open", "");

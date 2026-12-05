@@ -36,5 +36,5 @@ test('The guard preserves non-ready results and valid semantic qualifications',(
  const topic=ready({semanticQuery:'music',candidateWords:['music']},['Suggestions are not exhaustive.']);assert.equal(guard('music words',topic),topic);
 });
 test('Web and APP use byte-identical request guards',()=>{
- assert.equal(readFileSync(new URL('../ai_request_guard.js',import.meta.url),'utf8'),readFileSync(new URL('../../app-work/src/services/ai_request_guard.js',import.meta.url),'utf8'));
+ assert.equal(readFileSync(new URL('../ai_request_guard.js',import.meta.url),'utf8'),readFileSync(new URL('../../../hkele_app_requirements_audit_20261204_v1/app-work/src/services/ai_request_guard.js',import.meta.url),'utf8'));
 });

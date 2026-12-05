@@ -212,3 +212,7 @@
 
 /* Keep the small word-meaning crop readable without enlarging it across the dialog. */
 .help-visual-grid figure[data-guide-image="images/quick-guide/word-meaning.png"] { width: 100%; max-width: 420px; margin-inline: auto; }
+
+/* Checkbox demonstrations stay readable without enlarging a small menu. */
+.help-visual-portrait figure[data-guide-image$="/check-list-choices.png"],
+.help-visual-portrait figure[data-guide-image$="/check-grade-choices.png"] {width:min(100%,420px);justify-self:center;}
