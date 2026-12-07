@@ -368,6 +368,18 @@ function teacherUseResult(result,ctx){
     });
   }
 
+  async function suggestWords(submitted) {
+    const query=norm(submitted);
+    if(!/^[a-z]{4,24}$/.test(query))return [];
+    const bucket=await loadGzipJson(`data/search/${searchBucket(query)}.json.gz`);
+    const candidates=Object.keys(bucket).filter(word=>/^[a-z]+$/.test(word) && window.HKELE_SEARCH_SUGGESTIONS.oneEdit(query,word));
+    const matches=await Promise.all(candidates.map(async word=>{
+      const found=await searchFamily(word);
+      const owners=found.owners.filter(x=>!x.blocked && x.matched_form_evidence);
+      return owners.length ? {word,rank:Math.min(...owners.map(x=>Number(x.overall_frequency_order)||Infinity))}:null;
+    }));
+    return matches.filter(Boolean).sort((a,b)=>a.rank-b.rank||a.word.localeCompare(b.word)).slice(0,3).map(x=>x.word);
+  }
   async function search(submitted) {
     const result = await searchFamily(submitted);
     try {
@@ -449,5 +461,5 @@ function teacherUseResult(result,ctx){
     if(result.occurrences)return {...result,occurrences:result.occurrences.map(view.item)};
     return result;
   }
-  window.HKELE_STATIC_API = {request:viewRequest, manifest, teacherRecord, exactDisplayedForm, wordParts, displayedWordEvidence};
+  window.HKELE_STATIC_API = {suggestWords,request:viewRequest, manifest, teacherRecord, exactDisplayedForm, wordParts, displayedWordEvidence};
 })();

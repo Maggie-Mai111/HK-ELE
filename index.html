@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>HK-ELE Teacher Database</title>
   <link rel="stylesheet" href="styles.css?v=137">
-  <link rel="stylesheet" href="teacher_help.css?v=130">
+  <link rel="stylesheet" href="teacher_help.css?v=174">
   <link rel="stylesheet" href="feedback.css?v=20261012">
   <link rel="stylesheet" href="home.css?v=20261108-simple62-final">
   <link rel="stylesheet" href="privacy.css?v=20261012-v2">
@@ -26,13 +26,15 @@
 <link rel="stylesheet" href="word_results.css?v=153">
 <link rel="stylesheet" href="browse_compact.css?v=166">
 <link rel="stylesheet" href="browse_column_filters.css?v=166">
-<link rel="stylesheet" href="teacher_visual_guide.css?v=167">
+<link rel="stylesheet" href="teacher_visual_guide.css?v=172">
 <link rel="stylesheet" href="web166.css?v=166">
+<link rel="stylesheet" href="usability.css?v=170">
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="#home" aria-label="HK-ELE Home"><span class="brand-mark">HK</span><span><strong>HK-ELE</strong><small>Teacher Database</small></span></a>
-    <nav aria-label="Main navigation">
+    <button id="site-menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation">Menu</button>
+    <nav id="site-navigation" aria-label="Main navigation">
       <button class="nav-button active" aria-current="page" data-view="home">Home</button>
       <button class="nav-button" data-view="browse">Find words</button>
       <button class="nav-button" data-view="check">Check a Text</button>
@@ -60,7 +62,6 @@
       <div class="home-tasks">
         <button class="home-task" data-home-view="browse"><svg class="home-task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><strong>Find words</strong><span>Search a word, or describe what you need with AI.</span><span class="home-task-arrow" aria-hidden="true">→</span></button>
         <button class="home-task" data-home-view="check"><svg class="home-task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><strong>Check a text</strong><span>Paste a passage and choose words to explain.</span><span class="home-task-arrow" aria-hidden="true">→</span></button>
-        <button class="home-task" data-home-view="list" hidden><svg class="home-task-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg><strong>Keep selected words</strong><span>Collect words, then copy them into your lesson materials.</span><span class="home-task-arrow" aria-hidden="true">→</span></button>
       </div>
     </section>
     <section id="view-browse" class="view" aria-labelledby="browse-title">
@@ -182,6 +183,7 @@
         <textarea id="text-input" rows="8" placeholder="Paste up to 500 words here…" autocomplete="off"></textarea>
         <div class="row"><button id="check-button" class="primary">Check text</button><button id="clear-text" type="button">Clear</button><button id="return-checked" type="button" hidden>Back to checked text</button><span id="text-count">0 characters</span></div>
       </div>
+      <p id="text-work-status" class="text-work-status" hidden>Text is kept on this page only. Reloading or closing clears it.</p>
       <p id="check-message" class="check-message" role="alert"></p>
       <div id="checked-workspace" hidden>
         <div id="text-main-column">
@@ -206,6 +208,7 @@
             <div class="mark-actions"><button id="reader-plain" type="button">Plain text</button><button id="reader-defaults" type="button">Restore defaults</button></div>
           </section>
           <div id="reader-mark-status" class="reader-mark-status"><strong>Currently shown</strong><div id="reader-mark-summary" role="status"></div></div>
+          <p id="text-scope-notice" class="hint" role="status" hidden></p>
           <div id="passage-words" class="passage-words"></div><div id="reader-legend" class="reader-legend" aria-live="polite"></div>
         </section>
         <section id="passage-coverage" class="panel" aria-labelledby="coverage-heading">
@@ -249,20 +252,22 @@
     </section>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script src="tokenizer.js?v=2de3f5beb5da1fb9"></script><script src="contractions.js?v=61ff67a51f81566b"></script><script src="ai_runtime_config.js?v=929e26ea0e765e99"></script><script src="ai_public_config.js?v=452823c55196247c"></script><script src="ai_filter_contract.js?v=166"></script><script src="compound_release.js?v=63109f6fa981cd84"></script><script src="compound_data.js?v=110-f37abf5c8974553b"></script><script src="cpb100.js?v=f02f88c404a3397b"></script>
+  <script src="search_suggestions.js?v=170"></script>
+  <script src="tokenizer.js?v=170"></script><script src="contractions.js?v=61ff67a51f81566b"></script><script src="ai_runtime_config.js?v=929e26ea0e765e99"></script><script src="ai_public_config.js?v=452823c55196247c"></script><script src="ai_filter_contract.js?v=166"></script><script src="compound_release.js?v=63109f6fa981cd84"></script><script src="compound_data.js?v=110-f37abf5c8974553b"></script><script src="cpb100.js?v=f02f88c404a3397b"></script>
   <script src="ai_form_release.js?v=8992c7c392f5379f"></script><script src="ai_form_filter.js?v=122"></script><script src="text_normalization.js?v=393bba4c1c7b00a1"></script><script src="coverage_lists_release.js?v=219c37b6a013bf10"></script><script src="word_views.js?v=b660bc4263c35238"></script>
 <script src="word_view_controller.js?v=123"></script>
 <script src="coverage98_release.js?v=108"></script>
-  <script src="coverage_lists.js?v=166"></script><script src="static_api.js?v=142"></script><script src="xlsx_export.js?v=2026-11-20-feedback-selected-words"></script><script src="selected_words.js?v=114"></script><script src="lesson_contract.js?v=72c5d7a2d8c2f7e9"></script><script src="lesson_library.js?v=2026-11-20-vocabulary-labels"></script><script src="lesson_library_ui.js?v=f681ed1b42d4172f"></script><script src="lesson_workspace.js?v=124"></script><script src="dictionary_lookup.js?v=166"></script><script src="text_word_panel.js?v=166"></script><script src="reader_highlight_policy.js?v=166"></script><script src="text_workspace.js?v=166"></script><script src="identity_migration.js?v=01292fa9fc45e57e"></script><script src="lesson_data_refresh.js?v=d25e7a50d83c6cdd"></script><script src="word_family_results.js?v=142"></script><script src="evidence_tokens.js?v=140"></script><script src="compound_teaching.js?v=06139b11bb64a2f7"></script><script src="compound_ui.js?v=124"></script><script src="word_origins_release.js?v=e3985a70017827eb"></script><script src="word_origins.js?v=459b679056a4fe9e"></script><script src="full_database_release.js?v=7ab855ea3807d073"></script><script src="full_database_download.js?v=123"></script>
+  <script src="coverage_lists.js?v=166"></script><script src="static_api.js?v=170"></script><script src="xlsx_export.js?v=2026-11-20-feedback-selected-words"></script><script src="selected_words.js?v=114"></script><script src="lesson_contract.js?v=72c5d7a2d8c2f7e9"></script><script src="lesson_library.js?v=2026-11-20-vocabulary-labels"></script><script src="lesson_library_ui.js?v=f681ed1b42d4172f"></script><script src="lesson_workspace.js?v=170"></script><script src="dictionary_lookup.js?v=166"></script><script src="text_word_panel.js?v=166"></script><script src="reader_highlight_policy.js?v=166"></script><script src="text_workspace.js?v=173"></script><script src="identity_migration.js?v=01292fa9fc45e57e"></script><script src="lesson_data_refresh.js?v=d25e7a50d83c6cdd"></script><script src="word_family_results.js?v=142"></script><script src="evidence_tokens.js?v=140"></script><script src="compound_teaching.js?v=06139b11bb64a2f7"></script><script src="compound_ui.js?v=124"></script><script src="word_origins_release.js?v=e3985a70017827eb"></script><script src="word_origins.js?v=459b679056a4fe9e"></script><script src="full_database_release.js?v=7ab855ea3807d073"></script><script src="full_database_download.js?v=123"></script>
   <script src="lexical_uses.js?v=1dd00d967607dcf3"></script>
-  <script src="teacher_visual_guide.js?v=167"></script><script src="teacher_help.js?v=167"></script>
+  <script src="teacher_visual_guide.js?v=172"></script><script src="teacher_help.js?v=174"></script>
   <script src="list_downloads_release.js?v=108-d06019623ce2d4cf"></script><script src="list_downloads.js?v=166"></script>
   <script src="text_primary_owner.js?v=112"></script>
-<script src="browse_column_filters.js?v=166"></script><script src="textbook_examples.js?v=166"></script><script src="app.js?v=167"></script><script src="hk_year_request.js?v=166"></script><script src="ai_request_guard.js?v=166"></script><script src="ai_filter.js?v=166"></script>
+<script src="browse_column_filters.js?v=166"></script><script src="textbook_examples.js?v=166"></script><script src="app.js?v=170"></script><script src="hk_year_request.js?v=166"></script><script src="ai_request_guard.js?v=166"></script><script src="ai_filter.js?v=166"></script>
   <script src="feedback_contract.js?v=2026-11-20-feedback-selected-words"></script><script src="feedback.js?v=2026-11-20-feedback-selected-words"></script>
   <script src="home.js?v=5cb6e4fe9cfbed47"></script>
-  <script src="onboarding_contract.js?v=133"></script><script src="onboarding.js?v=144"></script>
+  <script src="onboarding_contract.js?v=133"></script><script src="onboarding.js?v=170"></script>
   <script src="privacy_contract.js?v=65543dc406e2c362"></script><script src="privacy.js?v=133"></script>
   <script src="streamlined.js?v=20261125-web102"></script>
+<script src="usability.js?v=170"></script>
 </body>
 </html>

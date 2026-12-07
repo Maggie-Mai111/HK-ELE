@@ -8,3 +8,10 @@
 .teacher-help-link{min-height:44px;white-space:normal}.teacher-help-row{display:flex;justify-content:flex-end;margin:8px 0}.teacher-help-dialog button{min-height:44px;white-space:normal}
 .teacher-help-dialog button:focus-visible{outline:3px solid #187f68;outline-offset:3px}
 @media(max-width:680px){.teacher-help-dialog{width:calc(100vw - 20px)}.teacher-help-inner>header{padding:12px 16px}.teacher-help-body{padding:16px}}
+
+.teacher-help-inner>header{flex-wrap:wrap}.teacher-help-inner>header h1{margin-right:auto}
+[data-guide-window]{display:inline-flex;align-items:center;min-height:44px;color:#12624e;text-decoration:underline;font-size:14px}
+html[data-standalone-guide] body{margin:0;background:#fff}html[data-standalone-guide] .teacher-help-dialog{position:relative;margin:0 auto;width:min(1040px,100%);max-height:none;border:0;border-radius:0;overflow:visible}
+@media(max-width:680px){[data-guide-window]{order:3;width:100%;min-height:36px}.teacher-help-inner>header{gap:4px 12px}}
+@media(max-width:900px){html[data-standalone-guide] .help-visual-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){html[data-standalone-guide] .help-visual-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}

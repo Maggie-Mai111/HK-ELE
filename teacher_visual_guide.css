@@ -216,3 +216,32 @@
 /* Checkbox demonstrations stay readable without enlarging a small menu. */
 .help-visual-portrait figure[data-guide-image$="/check-list-choices.png"],
 .help-visual-portrait figure[data-guide-image$="/check-grade-choices.png"] {width:min(100%,420px);justify-self:center;}
+
+/* Search-result definitions and tasks keep their A–E reading order. */
+@media(min-width:901px){
+  .help-visual-below .help-search-results{grid-template-areas:"a b" "a c" "d d" "e e";align-items:start}
+  .help-search-results>li:nth-child(1){grid-area:a}
+  .help-search-results>li:nth-child(2){grid-area:b}
+  .help-search-results>li:nth-child(3){grid-area:c}
+  .help-search-results>li:nth-child(4){grid-area:d}
+  .help-search-results>li:nth-child(5){grid-area:e}
+}
+@media(max-width:900px){
+  .help-visual-below .help-search-results{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Let short notes keep their natural height, and group three definitions evenly. */
+.help-visual-callouts { align-items:start; }
+@media(min-width:901px) {
+  .help-visual-below .help-read-columns { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .help-read-columns>li:nth-child(1), .help-read-columns>li:nth-child(2) { grid-column:span 3; }
+  .help-read-columns>li:nth-child(4) { grid-column:span 4; }
+  .help-read-columns>li:nth-child(5) { grid-column:span 2; }
+}
+.help-read-columns .help-callout-sections { grid-template-columns:minmax(0,1fr); }
+@media(min-width:1200px) {
+  .help-read-columns .help-callout-sections { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:900px) {
+  .help-visual-below .help-read-columns { grid-template-columns:minmax(0,1fr); }
+}

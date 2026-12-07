@@ -11,7 +11,7 @@ globalThis.HKELE_VISUAL_GUIDE = {
         "callouts": [
           [
             "Search for a word",
-            "Type the word you want to look up, for example **stressed**. Choose **Search** to find it and other word forms in the same family, such as **stress** and **stressful**."
+            "Type the word you want to look up, for example **stressed**. Choose **Search** to find it and other word forms in the same family, such as **stress** and **stressful**. If suggestions appear, choose the word you meant."
           ],
           [
             "Find words with AI",
@@ -19,7 +19,7 @@ globalThis.HKELE_VISUAL_GUIDE = {
           ],
           [
             "Change the order",
-            "Use **Sort** to change the order. After a search, it sorts the other word forms within each family; your searched word stays first."
+            "Use **Sort** to order results by frequency or alphabetically. After a search, it sorts related word forms; your searched word stays first."
           ]
         ],
         "image": {
@@ -56,11 +56,11 @@ globalThis.HKELE_VISUAL_GUIDE = {
           "callouts": [
             [
               "Describe your request",
-              "Type your request in the box. Review the search conditions, then HK-ELE finds matching records in the database."
+              "For this example, type **Find words with the root act. Limit 20**."
             ],
             [
               "Try an example",
-              "Choose **Root: act** to fill the box, or **Top 1,000 in HK** to search by Hong Kong frequency rank."
+              "Choose **Root: act** or **Top 1,000 in HK** to fill the request box with an example."
             ],
             [
               "Review the search",
@@ -102,8 +102,11 @@ globalThis.HKELE_VISUAL_GUIDE = {
         "layout": "below",
         "more": {
           "title": "Sorting options",
-          "body": "When browsing, use **Sort** to choose **Overall family rank**, **HK family rank** or **A–Z**.\nAfter a search, **Sort** offers **Most frequent forms**, **Least frequent forms**, **A–Z** and **Z–A**. It sorts the other word forms within each family; the word you searched for stays first."
-        }
+          "body": "When browsing, use **Sort** to choose **Overall family rank**, **HK family rank** or **A–Z**.\nAfter a search, **Sort** offers **Most frequent forms**, **Least frequent forms**, **A–Z** and **Z–A**."
+        },
+        "wideCallouts": [
+          0
+        ]
       },
       {
         "label": "Read search results",
@@ -112,7 +115,7 @@ globalThis.HKELE_VISUAL_GUIDE = {
         "callouts": [
           [
             "Read the family and list badges",
-            "The results for **stressed** belong to the **stress** family. A **Word family** groups related word forms.\nA **95% badge** means this family is on the **HK-ELE 95% list**. This list was built to cover at least **95 out of every 100 words** in each of four Hong Kong text collections, counting repeated words."
+            "A **word family** groups related word forms, such as **stress**, **stressed** and **stressful**.\nThe **95% badge** means this family belongs to the **HK-ELE 95% list**. The percentage is a coverage target for the Hong Kong texts used to build the list.\nThe **Filter by word list** step explains the **90%, 95% and 98% lists** and when to use them."
           ],
           [
             "Open stressed",
@@ -123,8 +126,8 @@ globalThis.HKELE_VISUAL_GUIDE = {
             "The preview shows your searched word and **familiar forms**—word forms estimated to be relatively well known in general English. Choose **Show 37 more forms** to see all word forms in this family."
           ],
           [
-            "Return to browsing",
-            "Use **Browse options** to adjust settings or **Back to word list** to return to the database."
+            "Return to the word list",
+            "Choose **Back to word list** to browse the database."
           ],
           [
             "Read the family ranks",
@@ -158,10 +161,10 @@ globalThis.HKELE_VISUAL_GUIDE = {
               "badge": "above-end"
             },
             {
-              "left": 80.02444001518603,
-              "top": 6.224478221415608,
-              "width": 19.04067008352316,
-              "height": 8.711433756805807,
+              "left": 90.66059225512528,
+              "top": 5.44464609800363,
+              "width": 9.263477600607441,
+              "height": 10.163339382940109,
               "badge": "above-end"
             },
             {
@@ -197,7 +200,8 @@ globalThis.HKELE_VISUAL_GUIDE = {
               "Choose **Meaning in Wiktionary ↗** to open this word’s English entry in a new tab. Your search stays open."
             ]
           ]
-        }
+        },
+        "calloutLayout": "search-results"
       },
       {
         "label": "Read the columns",
@@ -206,7 +210,7 @@ globalThis.HKELE_VISUAL_GUIDE = {
         "callouts": [
           [
             "Word family and HK-ELE lists",
-            "Read the family name under **Word family** and its list badges under **HK-ELE lists**."
+            "**Word family** identifies the family. The badges under **HK-ELE lists** show which lists include it—for example, **95%** means it belongs to the **HK-ELE 95% list**."
           ],
           [
             "Frequency",
@@ -218,7 +222,7 @@ globalThis.HKELE_VISUAL_GUIDE = {
           ],
           [
             "Word parts",
-            "Read **Greek/Latin root** with **Root meaning**. A **Prefix** comes at the start; a **Suffix** at the end. A dash means no recorded information."
+            "**Root meaning** gives the historical meaning of the **Greek/Latin root**. A **Prefix** comes at the start; a **Suffix** at the end. A dash means no recorded information. For the word’s current meaning, open its details and choose **Meaning in Wiktionary ↗**."
           ],
           [
             "Open or keep a word",
@@ -273,7 +277,8 @@ globalThis.HKELE_VISUAL_GUIDE = {
         ],
         "sectionedCallouts": [
           2
-        ]
+        ],
+        "calloutLayout": "read-columns"
       },
       {
         "label": "Filter by word list",
@@ -286,13 +291,13 @@ globalThis.HKELE_VISUAL_GUIDE = {
         "callouts": [
           [
             "Filter by word list",
-            "Open the **HK-ELE lists** column filter, choose a list, then **Apply filter**. **All entries** removes this restriction.",
+            "Open the **HK-ELE lists** column filter, choose a list, then **Apply filter**. **All entries** removes this restriction.\nThe three lists were built to cover at least **90, 95 or 98 out of every 100 words** in each of four Hong Kong text collections, counting repeated words.",
             [
               "**HK-ELE 90% list**: a compact teaching list of common words for lessons and review.",
               "**HK-ELE 95% list**: a reference for guided reading. Knowing about **95 in 100 words** can support a basic understanding with guidance.",
               "**HK-ELE 98% list**: a reference for independent reading. Knowing about **98 in 100 words** gives students a better chance of understanding a passage well enough to read on their own."
             ],
-            "These percentages are targets used to build the lists, not measures of your students’ understanding. **Check a Text** checks the words in your own passage."
+            "Use **Check a Text** to see how many words in your passage belong to each list."
           ]
         ],
         "image": {
@@ -317,7 +322,7 @@ globalThis.HKELE_VISUAL_GUIDE = {
           "callouts": [
             [
               "Choose which forms to browse",
-              "Choose **Use familiar forms** in **Browse options** to switch to the familiar-forms version. **All forms** includes every word form in the selected list. Above the results, check your current version or choose **Use all forms** to switch back. The versions can contain different families."
+              "**All forms** includes every word form in the selected list. Choose **Browse options → Use familiar forms** to switch versions.\nYour current version appears above the results. Choose **Use all forms** to switch back. The two versions can contain different word families."
             ]
           ],
           "image": {
@@ -417,7 +422,7 @@ globalThis.HKELE_VISUAL_GUIDE = {
         "callouts": [
           [
             "Paste your text",
-            "Paste or type up to 500 English words in **Your text**."
+            "Paste or type up to 500 English words in **Your text**. Chinese and other non-Latin text stays in your passage but is not counted."
           ],
           [
             "Check your text",
@@ -478,12 +483,17 @@ globalThis.HKELE_VISUAL_GUIDE = {
         },
         "callouts": [
           [
-            "Choose word lists",
-            "Open **Word lists**, keep **100 Children’s Picture Book sight words (CPB100)** selected and tick **Academic Word List (AWL)**. Changes appear immediately; click outside the menu to close it. CPB100 contains common words from children’s picture books."
+            "Try highlighting two word lists",
+            "For this example, open **Word lists** and select:",
+            [
+              "**100 Children’s Picture Book sight words (CPB100)**: common words from children’s picture books.",
+              "**Academic Word List (AWL)**: word families frequent across academic texts."
+            ],
+            "The passage updates as you select. Click outside the menu to close it."
           ]
         ],
-        "tools": "Also available: **HK-ELE 90% list**, **HK-ELE 95% list**, **HK-ELE 98% list** and **Middle School Vocabulary List (MSVL)**.",
-        "decision": "The **HK-ELE 95% list** was built to cover at least **95 out of every 100 words** in each of four Hong Kong text collections, counting repeated words.",
+        "tools": "Also available: **HK-ELE 90% list**, **HK-ELE 95% list**, **HK-ELE 98% list** and **Middle School Vocabulary List (MSVL)**. MSVL contains subject vocabulary from US Grades 6–8 textbooks.",
+        "decision": "For example, the **HK-ELE 95% list** targets **95 out of every 100 words** in the Hong Kong texts used to build it, counting repeats.",
         "supplement": {
           "title": "Read the marks in your passage",
           "layout": "below",
@@ -519,11 +529,11 @@ globalThis.HKELE_VISUAL_GUIDE = {
           "callouts": [
             [
               "Frequency colours",
-              "The **HK family ranks** key identifies each background colour. Smaller rank numbers mean more frequent word families."
+              "Open **HK family ranks** to choose one or more frequency bands. The key below the passage explains their background colours. Smaller rank numbers mean more frequent word families in the Hong Kong sources."
             ],
             [
-              "Word-list underlines",
-              "Purple marks **CPB100**; orange marks **AWL**. Words on several selected lists have an underline divided into those colours. Click a word to read its matching list names."
+              "Read the underlines",
+              "In this example, purple underlines mark **CPB100** words and orange underlines mark **AWL** words. Words on both lists have both colours. Click a word to see its matching list names."
             ],
             [
               "Grade boxes",
@@ -533,7 +543,7 @@ globalThis.HKELE_VISUAL_GUIDE = {
         },
         "more": {
           "title": "Clear marks or edit your text",
-          "body": "**Clear selection** removes one kind of mark. **Plain text** removes all marks. **Restore defaults** restores all rank colours and CPB100 underlines, with no grade boxes.\nChoose **Edit text** above the passage to make changes, then **Check text** again."
+          "body": "Use **Clear selection** in a menu to clear that menu’s marks. **Plain text** removes all marks. **Restore defaults** restores all rank colours and CPB100 underlines, with no grade boxes.\nChoose **Edit text** above the passage to make changes, then **Check text** again."
         }
       },
       {
@@ -558,7 +568,7 @@ globalThis.HKELE_VISUAL_GUIDE = {
         "callouts": [
           [
             "Choose grades",
-            "Open **US grade reference** and tick **Grade 3** and **Grade 6**. Each selection updates the passage. Click outside the menu to close it."
+            "For this example, open **US grade reference** and select **Grade 3** and **Grade 6**. The passage updates as you select. Click outside the menu to close it."
           ]
         ],
         "supplement": {
@@ -585,8 +595,9 @@ globalThis.HKELE_VISUAL_GUIDE = {
               "**Students**, **stressed** and **corridor** are boxed. A range such as **Grades 2–3** matches either Grade 2 or Grade 3; each word receives one box even if both are selected."
             ]
           ],
-          "tools": "Words without a matching grade record stay unboxed. These references do not show which words your pupils know."
-        }
+          "tools": "Words without a matching grade record stay unboxed."
+        },
+        "intro": "**US grade reference** gives a reference learning grade from research on English vocabulary in US schools."
       },
       {
         "label": "Read the word card",
@@ -603,15 +614,15 @@ globalThis.HKELE_VISUAL_GUIDE = {
           ],
           [
             "Read the grade and rank",
-            "**Grade 6** is stressed’s expected learning grade in US schools. **HK family rank 933** describes the whole stress family. Smaller rank numbers mean more frequent word families."
+            "**Grade 6** is the US learning-grade reference for **stressed**. **HK family rank 933** describes the whole **stress** family."
           ],
           [
             "Read the word lists",
-            "**Listed** under **Academic Word List (AWL)** means membership. **Middle School Vocabulary List (MSVL)** labels identify subject lists: here, **Health** and **Social Studies and History**."
+            "**Listed** means this word belongs to the **Academic Word List (AWL)**. Under **Middle School Vocabulary List (MSVL)**, the labels show its subject lists: **Health** and **Social Studies and History**."
           ],
           [
             "Read the word parts",
-            "Read **Greek/Latin root** with **Root meaning**. **Prefix** and **Suffix** appear when recorded."
+            "**Root meaning** gives the historical meaning of the **Greek/Latin root**. A **Prefix** is a word part at the start; a **Suffix** is at the end. Use **Meaning in Wiktionary ↗** for the word’s current meaning."
           ],
           [
             "Find it in your text",
@@ -681,11 +692,11 @@ globalThis.HKELE_VISUAL_GUIDE = {
           ],
           [
             "Find a word form",
-            "Type part of a word in **Filter forms**. **Reset all** clears the filters and shows all word forms."
+            "Type part of a word in **Filter forms**. **Reset all** clears the filters and shows all word forms in this family."
           ],
           [
             "Filter by a record",
-            "Use **US grade reference** or **AWL / MSVL** above the table. Choices within a filter match any selected option; using both filters requires both to match."
+            "For example, choose a grade under **US grade reference** and **AWL** under **AWL / MSVL** to find word forms that match both. Selecting several options in one menu includes forms that match any of them."
           ],
           [
             "Keep a word",
@@ -766,7 +777,11 @@ globalThis.HKELE_VISUAL_GUIDE = {
         },
         "layout": "below",
         "tools": null,
-        "intro": "Choose **Full details →** in the word card to explore its family’s word forms."
+        "intro": "Choose **Full details →** in the word card to explore its family’s word forms.",
+        "wideCallouts": [
+          2,
+          3
+        ]
       },
       {
         "label": "Compare word lists",
@@ -814,7 +829,12 @@ globalThis.HKELE_VISUAL_GUIDE = {
             }
           ]
         },
-        "layout": "below"
+        "layout": "below",
+        "wideCallouts": [
+          0,
+          1,
+          2
+        ]
       }
     ]
   }

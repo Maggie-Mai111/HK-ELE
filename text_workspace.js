@@ -108,7 +108,10 @@
         const host=$("#"+id),values=highlights[key];
         host.querySelectorAll('input[type="checkbox"]').forEach(box=>box.checked=values.includes(box.value));
         const labels=key==="ranks"?policy.rankBands.filter(x=>values.includes(x.value)).map(x=>x.label):key==="lists"?policy.multiLists.filter(x=>values.includes(x.value)).map(x=>x.short):values.map(policy.gradeLabel);
-        host.querySelector('[data-picker-summary]').textContent=key==="ranks"&&values.length===6?"All HK rank bands":labels.length>3?labels.slice(0,2).join(" + ")+" + "+(labels.length-2)+" more":labels.join(" + ")||(key==="ranks"?"No rank colours":key==="lists"?"No word-list marks":"No grade marks");
+        const full=key==="ranks"&&values.length===6?"All HK rank bands":labels.length>3?labels.slice(0,2).join(" + ")+" + "+(labels.length-2)+" more":labels.join(" + ")||(key==="ranks"?"No rank colours":key==="lists"?"No word-list marks":"No grade marks");
+        const compact=!values.length?"None":key==="ranks"?(values.length===6?"All bands":`${values.length} ${values.length===1?'band':'bands'}`):key==="lists"?(values.length===1?labels[0]:`${values.length} lists`):(values.length<=2&&values.every(x=>Number(x)>0&&Number(x)<13)?`${values.length===1?'Grade':'Grades'} ${values.join(', ')}`:`${values.length} ${values.length===1?'grade':'grades'}`);
+        host.querySelector('[data-picker-summary]').innerHTML=`<span class="picker-full">${esc(full)}</span><span class="picker-compact" aria-hidden="true">${esc(compact)}</span>`;
+        host.querySelector('summary').setAttribute('aria-label',`${key==='ranks'?'HK family ranks':key==='lists'?'Word lists':'US grade reference'}: ${labels.join(', ')||'None'}`);
       }
     }
     function setHighlights(next, refresh = true) {
@@ -143,10 +146,11 @@
       wordPanel.highlight();updateWordMarks();
       const bands=policy.rankBands.filter(x=>highlights.ranks.includes(x.value)),lists=policy.multiLists.filter(x=>highlights.lists.includes(x.value));
       const label=highlights.grades.map(policy.gradeLabel).join(', ');
-      $("#reader-mark-summary").innerHTML=[['Colours',counts.rank,bands.length],['Underlines',counts.list,lists.length],['Boxes',counts.year,highlights.grades.length]].map(([title,count,active])=>`<span class="applied-layer"><b>${title}:</b> ${active?count+' words':'Off'}</span>`).join('');
+      $("#reader-mark-summary").innerHTML=[['Colours',counts.rank,bands.length],['Underlines',counts.list,lists.length],['Boxes',counts.year,highlights.grades.length]].map(([title,count,active])=>`<span class="applied-layer"><b>${title}:</b> ${active?count+(count===1?' word':' words'):'Off'}</span>`).join('');
       $("#reader-legend").innerHTML=bands.map(x=>`<span style="background-color:${x.background};color:${x.foreground}">${x.label}</span>`).join('')+lists.map(x=>`<span class="list-legend" style="--list-colour:${x.colour}">${esc(x.short)}</span>`).join('')+(label?`<span class="class-year-mark">US: ${esc(label)}</span>`:'');
     }
     function hideResults() {
+      $("#view-check").classList.remove("has-checked-text");
       $("#checked-workspace").hidden = true; $("#check-compose").hidden = false;
       $("#return-checked").hidden = state.checkedText === null;
       if (dialog.open) dialog.close();
@@ -158,9 +162,14 @@
         $("#passage-coverage .comparison-help").open = false;
         setHighlights(policy.multiDefaults, false);
       }
+      $("#view-check").classList.add("has-checked-text");
+      $("#text-scope-notice").textContent = state.textScopeNotice || "";
+      $("#text-scope-notice").hidden = !state.textScopeNotice;
       $("#check-compose").hidden=true; $("#checked-workspace").hidden=false;
       $("#check-message").textContent="";
-      $("#reader-word-count").textContent = `${state.textAudit.length} words · ${new Set(state.textAudit.filter(item=>item.status==="RESOLVED" && item.owners?.length===1).map(item=>item.owners[0].baseword_key)).size} families`;
+      const wordCount = state.textAudit.length;
+      const familyCount = new Set(state.textAudit.filter(item=>item.status==="RESOLVED" && item.owners?.length===1).map(item=>item.owners[0].baseword_key)).size;
+      $("#reader-word-count").textContent = `${wordCount} ${wordCount===1?"word":"words"} · ${familyCount} ${familyCount===1?"family":"families"}`;
       renderReader();
       renderComparison();
       const active = root.HKELE_TEXT_WORD_PANEL.retainedOccurrence(state.textAudit,wordPanel.current());

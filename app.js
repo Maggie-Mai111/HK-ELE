@@ -120,7 +120,60 @@
   function toast(message) { const node = $("#toast"); node.textContent = message; node.classList.add("show"); setTimeout(() => node.classList.remove("show"), 1800); }
   async function json(path, options = {}) { if(state.view==="check"||(state.view==="word"&&state.wordReturn?.view==="check"))path+=(path.includes("?")?"&":"?")+"view=all"; return window.HKELE_STATIC_API.request(path, options); }
 
+  let restoringNavigation = false, navigationId = 0;
+  const navigationSession = String(Date.now()) + Math.random(), wordSnapshots = new Map();
+  function wordSnapshot() {
+    return {detail:state.detail,selectedForm:state.selectedForm,formFilter:state.formFilter,
+      formFilters:state.formFilters,wordReturn:state.wordReturn,reviewOccurrence:state.reviewOccurrence};
+  }
+  function rememberWordPosition() {
+    const entry = history.state?.hkele;
+    if(state.view === "word" && entry?.session === navigationSession && entry.view === "word")
+      wordSnapshots.set(entry.id,{...wordSnapshot(),y:window.scrollY});
+  }
+  function recordNavigation(name) {
+    if(restoringNavigation) return;
+    const old = history.state?.hkele;
+    if(state.view === "word" && name !== "word") rememberWordPosition();
+    if(name === "word") {
+      const id = old?.session === navigationSession && old.view === "word" ? old.id : ++navigationId;
+      wordSnapshots.set(id,{...wordSnapshot(),y:0});
+      const entry={hkele:{session:navigationSession,view:name,id,returnView:state.wordReturn?.view || "browse"}};
+      if(old?.session === navigationSession && old.view === "word") history.replaceState(entry,"","#word");
+      else history.pushState(entry,"","#word");
+    } else if(old?.view !== name || location.hash !== "#"+name || old?.session !== navigationSession) {
+      const entry={hkele:{session:navigationSession,view:name}};
+      if(location.hash === "#"+name) history.replaceState(entry,"","#"+name);
+      else history.pushState(entry,"","#"+name);
+    }
+  }
+  function restoreNavigation() {
+    const entry=history.state?.hkele, hash=location.hash.slice(1);
+    if(entry?.session === navigationSession && entry.view === "word" && hash === "word") {
+      const snapshot=wordSnapshots.get(entry.id);
+      if(snapshot && state.view !== "word") {
+        detailRequest += 1; restoringNavigation=true;
+        try {Object.assign(state,snapshot);renderWord();showView("word");
+          requestAnimationFrame(()=>{if(state.view==="word")scrollTo({top:snapshot.y||0,behavior:"instant"});});
+        } finally {restoringNavigation=false;}
+      }
+      return;
+    }
+    const target=views.includes(hash) ? hash : views.includes(entry?.returnView) ? entry.returnView : defaultView;
+    if(state.view===target && hash===target)return;
+    // Save the card before changing views; the new history entry already belongs to the destination.
+    if(state.view==="word") for(const [id,value] of wordSnapshots)
+      if(value.detail===state.detail)wordSnapshots.set(id,{...wordSnapshot(),y:window.scrollY});
+    detailRequest += 1; restoringNavigation=true;
+    try {showView(target,true);} finally {restoringNavigation=false;}
+    if(hash!==target)history.replaceState({hkele:{session:navigationSession,view:target}},"","#"+target);
+  }
+  function returnFromWord() {
+    if(history.state?.hkele?.session===navigationSession && history.state.hkele.view==="word") history.back();
+    else showView(state.wordReturn?.view || "browse",true);
+  }
   function showView(name, restore = false) {
+    recordNavigation(name);
     if (name !== "browse") {
       searchGate.cancel();
       if (state.familySearch?.loading) clearFamilySearch(false);
@@ -128,6 +181,7 @@
     if (state.view !== "word") state.scrollPositions[state.view] = window.scrollY;
     $$(".view").forEach(view => view.classList.toggle("active", view.id === `view-${name}`));
     state.view = name;
+    if(name === "word") $("#back-to-browse").textContent = state.wordReturn?.view === "check" ? "← Back to text" : state.wordReturn?.view === "list" ? "← Back to selected words" : "← Back to results";
     updateListCount();
     $(".lesson-context-controls").hidden = name !== "list" || !state.library.lessons.some(item => item.id !== state.library.activeId && item.items.length > 0);
     $(".lesson-context").classList.toggle("home-context", name === "home");
@@ -137,10 +191,10 @@
       if (current) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
     });
-    if (name !== "word" && location.hash !== "#"+name) location.hash = name;
+
     if (name === "list") renderList();
     if (name === "check") textWorkspace.resizeEditor();
-    const returnPoint = restore ? state.wordReturn : null;
+    const returnPoint = restore && state.wordReturn?.view === name ? state.wordReturn : null;
     window.requestAnimationFrame(() => {
       if (state.view !== name) return;
       window.scrollTo({top: returnPoint?.y ?? (restore ? state.scrollPositions[name] || 0 : 0), behavior: "instant"});
@@ -406,6 +460,7 @@
     host.innerHTML = `<div class="family-search-toolbar"><div><h2 tabindex="-1" id="family-search-title">Results for “${esc(search.query)}”</h2>${search.loading ? "<p>Finding related words…</p>" : (search.groups.length > 1 || otherGroups) ? `<p>${groupCount}</p>` : ""}</div><div class="family-search-actions"><button type="button" id="change-search-options">Browse options</button><button type="button" id="clear-word-search">Back to word list</button></div></div>
       ${!search.loading && otherGroups && !mainGroups ? '<p class="search-feedback">No main word family is recorded for this word form. Open <strong>Other recorded use</strong> to check the available matches.</p>' : ""}
       ${search.message ? `<p class="search-feedback">${esc(search.message)}</p>` : ""}
+      ${search.suggestions?.length ? `<div class="search-suggestions" aria-label="Suggested words"><strong>Did you mean:</strong> ${search.suggestions.map(word=>`<button type="button" data-suggest-word="${esc(word)}">${esc(word)}</button>`).join(" ")}</div>` : ""}
       ${search.expression ? compoundUi.html(search.expression,"Find words") : ""}${search.expressionLayerStatus === "UNAVAILABLE" ? '<p class="hint">Connect or update the wordlist to check compound words.</p>' : ""}
       ${search.frequencyError ? '<p class="family-search-note" role="status">Frequency sorting is temporarily unavailable. You can still view and choose words.<button type="button" class="family-search-retry" id="retry-word-frequencies">Retry sorting</button></p>' : ""}
       ${search.groups.map((group, groupIndex) => {
@@ -442,6 +497,10 @@
       }).join("")}
       <div data-search-uses></div>
       `;
+    host.querySelectorAll('[data-suggest-word]').forEach(button=>button.addEventListener('click',()=>{
+      $("#browse-search").value=button.dataset.suggestWord;
+      searchWordFamily("frequency-desc",{reveal:true});
+    }));
     $("#change-search-options").addEventListener("click", () => {
       const options=$("#browse-search-options");
       $("#browse-list-selector").open = true;
@@ -483,6 +542,11 @@
       const owners = familyResults.searchCandidates(result);
       if (!owners.length) {
         Object.assign(state.familySearch, {loading:false, message:result.expression ? "" : identityNote(result) || "No automatic match. Try another spelling or word form."});
+        if(!result.expression && !result.identity_exception && result.status === "UNMATCHED") {
+          const suggestions=await (globalThis.HKELE_STATIC_API.suggestWords?.(query) || Promise.resolve([])).catch(()=>[]);
+          if(!current())return;
+          state.familySearch.suggestions=suggestions;
+        }
       } else {
         const groups = await Promise.all(owners.map(async owner => {
           const [detail, frequency] = await Promise.all([json(`/families/${encodeURIComponent(owner.baseword_key)}?view=all`), familyFrequency.load(owner.baseword_key).then(value => ({value}), () => ({error:true, value:{}}))]);
@@ -779,9 +843,8 @@
     const count=lesson.wordCount(state.selected);
     $("#list-count").textContent=count;
     $('.nav-button[data-view="list"]').hidden = count === 0 && state.view !== "list";
-    $('.home-task[data-home-view="list"]').hidden = count === 0;
     $("#saved-lists-entry").hidden = count > 0 || !state.library.lessons.some(item => lesson.wordCount(item.items) > 0);
-    $("#view-home .home-tasks").classList.toggle("two-tasks", count === 0);
+    $("#view-home .home-tasks").classList.add("two-tasks");
   }
 
   async function refreshSelectedFromDatabase() {
@@ -812,18 +875,20 @@
     $("#check-message").textContent="";
     $("#check-button").disabled=true; $("#check-button").textContent="Checking…";
     try {
-      const occurrences = HKELE_TOKENIZER.tokenizeTeacherText(source, 500);
+      const scan = HKELE_TOKENIZER.scanTeacherText(source, 500), occurrences = scan.occurrences;
+      if (scan.excluded_spans.some(span => span.mixed_scripts)) throw new Error("MIXED_SCRIPT_WORD");
       if (!occurrences.length) throw new Error("EMPTY_TEXT");
       const data = await json("/occurrences/resolve", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({occurrences,source})});
       if (request !== state.textRequest || $("#text-input").value !== source) return;
       data.occurrences=data.occurrences.map(globalThis.HKELE_TEXT_PRIMARY.primary);
       state.textAudit = data.occurrences;
       state.checkedText = source;
+      state.textScopeNotice = scan.excluded_spans.length ? "Chinese and other non-Latin text stays in your passage but is not included in word counts or list comparisons." : "";
       textWorkspace.render({reset:true}); textWorkspace.reveal("#checked-reader");
     } catch (error) {
       if (request !== state.textRequest) return;
       textWorkspace.hideResults();
-      $("#check-message").textContent = error.message === "EMPTY_TEXT" ? "Add some English text to check." : error.message?.startsWith("The technical limit is") ? "Check up to 500 words at a time. Split a longer passage into sections." : "We couldn't check this text. Check the text and your connection, then try again.";
+      $("#check-message").textContent = error.message === "MIXED_SCRIPT_WORD" ? "Add spaces between English words and adjoining Chinese or other non-Latin text, then check again." : error.message === "EMPTY_TEXT" ? "No English words found. Paste or type some English text to check." : error.message?.startsWith("The technical limit is") ? "Check up to 500 words at a time. Split a longer passage into sections." : "We couldn't check this text. Check the text and your connection, then try again.";
     } finally {
       if (request === state.textRequest) {$("#check-button").disabled=false;$("#check-button").textContent="Check text";}
     }
@@ -831,7 +896,7 @@
 
   function clearTextWorkspace() {
     state.textRequest += 1;
-    state.checkedText = null;
+    state.checkedText = null; state.textScopeNotice = "";
     state.textAudit = [];
     textWorkspace.resetLessonContext();
     $("#check-message").textContent = "";
@@ -896,7 +961,7 @@
     $("#browse-search-form").addEventListener("submit", event => { event.preventDefault(); searchWordFamily("frequency-desc", {reveal:true}); });
     $("#browse-search").addEventListener("input", () => clearFamilySearch(false));
     $("#saved-lists-entry").addEventListener("click", () => { showView("list"); $(".lesson-context-controls").open = true; $("#active-lesson").focus(); });
-    $("#back-to-browse").addEventListener("click", () => showView(state.wordReturn?.view || "browse", true));
+    $("#back-to-browse").addEventListener("click", returnFromWord);
     $("#text-input").addEventListener("input", event => {
       $("#text-count").textContent=`${event.target.value.length.toLocaleString()} characters`;
       state.textRequest += 1;
@@ -912,17 +977,16 @@
     $("#coverage-outside").addEventListener("click",textWorkspace.showOutsideList);
     $("#clear-list").addEventListener("click", () => { if(state.selected.length && !confirm("Remove all words from this lesson?")) return; workspace.rememberUndo(); state.selected=[]; saveList(); renderList(); });
     $("#export-xlsx").addEventListener("click", exportExcel);
-    window.addEventListener("hashchange", () => {
-      const target = viewFromAddress();
-      if (state.view !== target) showView(target);
-    });
+    window.addEventListener("popstate", restoreNavigation);
+    window.addEventListener("hashchange", restoreNavigation);
   }
 
   function viewFromAddress() {
     const target = location.hash.slice(1);
     if (views.includes(target)) return target;
-    history.replaceState(history.state, "", "#"+defaultView);
-    return defaultView;
+    const fallback=views.includes(history.state?.hkele?.returnView) ? history.state.hkele.returnView : defaultView;
+    history.replaceState(null, "", "#"+fallback);
+    return fallback;
   }
 
   async function init() {

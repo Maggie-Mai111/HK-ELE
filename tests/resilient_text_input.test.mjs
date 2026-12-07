@@ -24,9 +24,10 @@ test('real Web resolution retains all text and separates unclear forms from vali
  assert.equal(result.occurrences.find(x=>x.surface==='Cells').status,'RESOLVED');
  assert.equal(result.occurrences.find(x=>x.surface==='reusable').owners[0].baseword_key,'use');
  assert.equal(result.occurrences.find(x=>x.surface==='classroom').status,'REGISTERED_EXPRESSION');
- for(const surface of ['com\u200bputer',"can't've",'café','中文']){
+ for(const surface of ['com\u200bputer',"can't've",'café']){
   const item=result.occurrences.find(x=>x.surface===surface);assert.equal(item.status,'UNSUPPORTED');assert.equal(item.owners.length,0);
  }
+ assert.equal(result.occurrences.some(x=>x.surface==='中文'),false);
  assert.equal(result.occurrences.find(x=>x.surface==='stress').status,'RESOLVED');
  assert.equal(p.HKELE_TEXT_WORKSPACE.segments(text,result.occurrences).map(part=>part.text).join(''),text);
 });
@@ -37,7 +38,7 @@ test('ordinary English keeps the existing matching units and the original input 
  assert.throws(()=>p.HKELE_TOKENIZER.tokenizeTeacherText('cell '.repeat(501)),/500/);
 });
 test('the actual Web Check text handler uses the tolerant entry, keeping OCR and word search separate',()=>{
- const app=read('app.js').toString();assert.match(app,/HKELE_TOKENIZER\.tokenizeTeacherText\(source, 500\)/);
+ const app=read('app.js').toString();assert.match(app,/HKELE_TOKENIZER\.scanTeacherText\(source, 500\)/);
  assert.doesNotMatch(read('text_workspace.js').toString(),/Try the English spelling of this word/);
 });
 

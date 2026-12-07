@@ -36,8 +36,8 @@
       const disabled = !current?.ready;
       if(button.disabled !== disabled) button.disabled = disabled;
       const label = button.dataset.startOnboarding === "lookup"
-        ? (current?.hasLookupInput ? "Continue with my search" : "Try a word lookup")
-        : (canTrySample ? "Try this passage" : "Continue with my text");
+        ? (current?.hasLookupInput ? "Close guide and return to my search" : "Close guide and try a word lookup")
+        : (canTrySample ? "Close guide and try this passage" : "Close guide and return to my text");
       setText(button, disabled ? "Loading words…" : label);
       if (button.dataset.startOnboarding === "text") {
         const hint = document.getElementById("guide-practice-hint");
